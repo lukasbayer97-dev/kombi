@@ -1,33 +1,42 @@
 "use client";
 
+import { Suspense, useMemo } from "react";
 import { NavLink } from "@/components/navigation/nav-link";
 import { ITEM_TYPES, SEASONS, type ItemType, type Season } from "@/lib/data/types";
 import { useItems } from "@/lib/data/use-closet";
 import { routes, SEASON_NAMES, TYPE_NAMES } from "@/lib/routes";
 import { cn } from "@/lib/utils";
+import { Pieces } from "./pieces";
 import { ClosetError, TextLink } from "./screens";
 
 export function ClosetView({ season, type }: { season: Season; type: ItemType }) {
   const items = useItems();
-  const matching = items.status === "ready" ? items.data.filter((item) => item.type === type && item.seasons.includes(season)) : [];
+  const data = items.status === "ready" ? items.data : null;
+  const matching = useMemo(() => data?.filter((item) => item.type === type && item.seasons.includes(season)) ?? [], [data, season, type]);
+  const name = `${SEASON_NAMES[season]} ${TYPE_NAMES[type].toLowerCase()}`;
 
   return (
-    <div className="flex flex-1 flex-col px-gutter pb-section pt-2">
-      <h1 tabIndex={-1} className="text-title font-medium">{SEASON_NAMES[season]} {TYPE_NAMES[type].toLowerCase()}</h1>
-      <Switcher label="Season" options={SEASONS.map((s) => ({ href: routes.closet(s, type), name: SEASON_NAMES[s], current: s === season }))} className="mt-3" />
-      <Switcher label="Type" options={ITEM_TYPES.map((t) => ({ href: routes.closet(season, t), name: TYPE_NAMES[t], current: t === type }))} />
+    <div className="flex flex-1 flex-col pb-6 pt-2">
+      <div className="px-gutter">
+        <h1 tabIndex={-1} className="text-title font-medium">{name}</h1>
+        <Switcher label="Season" options={SEASONS.map((s) => ({ href: routes.closet(s, type), name: SEASON_NAMES[s], current: s === season }))} className="mt-3" />
+        <Switcher label="Type" options={ITEM_TYPES.map((t) => ({ href: routes.closet(season, t), name: TYPE_NAMES[t], current: t === type }))} />
+      </div>
 
-      <div className="flex flex-1 flex-col justify-center pt-section">
-        {items.status === "loading" && <p role="status" className="text-body text-muted-foreground">Opening your closet…</p>}
-        {items.status === "error" && <ClosetError />}
+      <div className="flex flex-1 flex-col justify-center py-4">
+        {items.status === "loading" && <p role="status" className="px-gutter text-body text-muted-foreground">Opening your closet…</p>}
+        {items.status === "error" && <div className="px-gutter"><ClosetError /></div>}
         {items.status === "ready" && matching.length === 0 && (
-          <div>
+          <div className="px-gutter">
             <p className="text-body text-muted-foreground">Nothing here for {SEASON_NAMES[season].toLowerCase()} yet.</p>
             <TextLink href={routes.add(season, type)} className="mt-2">Add clothes</TextLink>
           </div>
         )}
-        {/* The rail takes this place in step 3. */}
-        {matching.length > 0 && <ul className="space-y-2 text-body">{matching.map((item) => <li key={item.id}>{item.name}</li>)}</ul>}
+        {matching.length > 0 && (
+          <Suspense>
+            <Pieces all={matching} season={season} type={type} label={name} />
+          </Suspense>
+        )}
       </div>
     </div>
   );

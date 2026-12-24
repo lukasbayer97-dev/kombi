@@ -53,6 +53,12 @@ export function PageTransition({ header, children }: { header: React.ReactNode; 
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const leaving = target !== null || pending;
+
+  // Lets an open detail view, which lives outside the page, fade out as well.
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-leaving", leaving);
+  }, [leaving]);
+
   const leavingStep = target === null ? 0 : Math.sign(depthOf(target) - depthOf(pathname));
 
   return (

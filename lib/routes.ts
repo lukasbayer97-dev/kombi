@@ -19,6 +19,8 @@ export const routes = {
   home: "/",
   season: (season: Season) => `/${season}`,
   closet: (season: Season, type: ItemType) => `/${season}/${TYPE_SLUGS[type]}`,
+  combine: (season: Season, itemIds: string[]) => `/${season}/combine?items=${itemIds.map(encodeURIComponent).join(",")}`,
+  item: (id: string) => `/items/${encodeURIComponent(id)}`,
   outfits: "/outfits",
   manage: "/closet",
   add: (season?: Season, type?: ItemType) => (season && type ? `/add?season=${season}&type=${TYPE_SLUGS[type]}` : "/add"),

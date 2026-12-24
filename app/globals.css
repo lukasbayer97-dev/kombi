@@ -72,4 +72,10 @@
   h1:focus-visible {
     outline: none;
   }
+  [role="dialog"] {
+    transition: opacity var(--motion-fast) ease-in;
+  }
+  [data-leaving] [role="dialog"] {
+    opacity: 0;
+  }
 }
