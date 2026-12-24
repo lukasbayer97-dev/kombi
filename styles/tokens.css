@@ -1,0 +1,51 @@
+/*
+ * Kombi design tokens. Every color, size and duration in the app comes from
+ * here. The shadcn names below are the ones the clothing rail reads.
+ */
+:root {
+  color-scheme: light;
+
+  /* Color: off-white, near-black, one neutral gray. No accent. */
+  --paper: #fafaf8;
+  --ink: #151413;
+  --gray: #6b6a67; /* 5.2:1 on paper */
+  --hairline: color-mix(in oklab, var(--gray) 24%, var(--paper));
+
+  /* shadcn variables */
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--paper);
+  --card-foreground: var(--ink);
+  --popover: var(--paper);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--paper);
+  --secondary: var(--paper);
+  --secondary-foreground: var(--ink);
+  --muted: color-mix(in oklab, var(--gray) 8%, var(--paper));
+  --muted-foreground: var(--gray);
+  --accent: var(--muted);
+  --accent-foreground: var(--ink);
+  --destructive: var(--ink);
+  --border: var(--hairline);
+  --input: var(--gray); /* control edges need 3:1 */
+  --ring: var(--ink);
+  --radius: 0.75rem;
+
+  /* Type: a screen uses at most three of these. */
+  --type-display: clamp(2.75rem, 1.6rem + 5.6vw, 6.5rem);
+  --type-title: clamp(1.5rem, 1.3rem + 0.9vw, 2rem);
+  --type-body: 1rem;
+  --type-caption: 0.8125rem;
+
+  /* Spacing */
+  --space-gutter: clamp(1.25rem, 0.5rem + 3.2vw, 3.5rem);
+  --space-section: clamp(3rem, 2rem + 5vw, 7rem);
+  --size-touch: 2.75rem;
+
+  /* Motion */
+  --motion-fast: 180ms;
+  --motion-base: 320ms;
+  --motion-slow: 640ms;
+  --motion-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
