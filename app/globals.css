@@ -68,4 +68,8 @@
     outline: 2px solid var(--ring);
     outline-offset: 4px;
   }
+  /* Focused from code after a page change, so screen readers start there. */
+  h1:focus-visible {
+    outline: none;
+  }
 }

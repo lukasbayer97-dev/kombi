@@ -5,8 +5,15 @@ import { closet, type Item, type Outfit } from ".";
 
 export type Loadable<T> = { status: "loading" } | { status: "error" } | { status: "ready"; data: T };
 
-function useWatched<T>(watch: (onChange: (data: T) => void, onError: (error: unknown) => void) => () => void): Loadable<T> {
-  const [state, setState] = useState<Loadable<T>>({ status: "loading" });
+type Watch<T> = (onChange: (data: T) => void, onError: (error: unknown) => void) => () => void;
+
+/** Last seen data, so moving between pages does not flash a loading state. */
+const latest = new Map<unknown, unknown>();
+
+function useWatched<T>(watch: Watch<T>): Loadable<T> {
+  const [state, setState] = useState<Loadable<T>>(() =>
+    latest.has(watch) ? { status: "ready", data: latest.get(watch) as T } : { status: "loading" },
+  );
 
   useEffect(() => {
     let stopped = false;
@@ -17,7 +24,10 @@ function useWatched<T>(watch: (onChange: (data: T) => void, onError: (error: unk
     };
     closet.prepare().then(() => {
       if (stopped) return;
-      unsubscribe = watch((data) => setState({ status: "ready", data }), fail);
+      unsubscribe = watch((data) => {
+        latest.set(watch, data);
+        setState({ status: "ready", data });
+      }, fail);
     }, fail);
     return () => {
       stopped = true;

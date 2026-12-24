@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { PageTransition } from "@/components/navigation/page-transition";
+import { SiteHeader } from "@/components/navigation/site-header";
 import "./globals.css";
 
 const dmSans = localFont({
@@ -10,7 +12,7 @@ const dmSans = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Kombi",
+  title: { default: "Kombi", template: "%s · Kombi" },
   description: "Outfits from the clothes you already own.",
 };
 
@@ -19,7 +21,9 @@ export const viewport: Viewport = { themeColor: "#fafaf8" };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={dmSans.variable}>
-      <body className="font-sans">{children}</body>
+      <body className="flex flex-col font-sans">
+        <PageTransition header={<SiteHeader />}>{children}</PageTransition>
+      </body>
     </html>
   );
 }

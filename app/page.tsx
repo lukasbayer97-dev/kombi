@@ -1,5 +1,5 @@
-import { ClosetReview } from "@/components/review/closet-review";
+import { SeasonPicker } from "@/components/closet/season-picker";
 
-export default function Page() {
-  return <ClosetReview />;
+export default function StartPage() {
+  return <SeasonPicker />;
 }
