@@ -34,7 +34,17 @@ export function ClosetView({ season, type }: { season: Season; type: ItemType })
         )}
         {matching.length > 0 && (
           <Suspense>
-            <Pieces all={matching} season={season} type={type} label={name} />
+            <Pieces
+              all={matching}
+              type={type}
+              label={name}
+              actions={({ id }) => (
+                <>
+                  <TextLink href={routes.combine(season, [id])}>Combine this</TextLink>
+                  <TextLink href={routes.item(id)} className="text-muted-foreground no-underline hover:text-foreground">Edit</TextLink>
+                </>
+              )}
+            />
           </Suspense>
         )}
       </div>

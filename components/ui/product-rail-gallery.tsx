@@ -53,6 +53,8 @@ export interface ClothingRailHeroProps extends React.ComponentProps<"section"> {
   heading?: string;
   /** Shown under the rail while nothing is turned to the front. */
   caption?: string;
+  /** Largest height of a garment in pixels. */
+  maxHeight?: number;
   /** Call to action rendered under the caption. */
   action?: React.ReactNode;
   /** Buttons or links for the opened piece, shown in the detail view. */
@@ -620,6 +622,7 @@ export function ClothingRailHero({
   eyebrow,
   heading,
   caption,
+  maxHeight = MAX_H,
   action,
   renderDetailAction,
   autoplay = false,
@@ -681,14 +684,14 @@ export function ClothingRailHero({
       const activeK = footprint(1, 0, sideW) + GAP;
       const fit = (width - 24) / (count * restK + (activeK - restK));
       const carousel = fit < MIN_WIDE_H;
-      const h = carousel ? Math.min(CAROUSEL_H, Math.max(220, width * 0.86)) : Math.min(MAX_H, fit);
+      const h = carousel ? Math.min(CAROUSEL_H, maxHeight, Math.max(220, width * 0.86)) : Math.min(maxHeight, fit);
       setSize((old) => (Math.abs(old.width - width) < 0.5 && old.carousel === carousel && Math.abs(old.h - h) < 0.5 ? old : { width, h: Math.round(h), carousel }));
     };
     measure(stage.clientWidth);
     const observer = new ResizeObserver((entries) => { const box = entries[0]; if (box) measure(box.contentRect.width); });
     observer.observe(stage);
     return () => observer.disconnect();
-  }, [count]);
+  }, [count, maxHeight]);
 
   const targets = React.useCallback((h: number, width: number, carousel: boolean, front: number | null) => {
     const feet = items.map((_, i) => footprint(h, i === front ? 0 : REST, sideWidths[i]) + h * GAP);
@@ -1185,6 +1188,17 @@ function RailFace({ uid, item, face, hanger }: { uid: string; item: RailGarment;
         : <Fabric uid={uid} kind={kind} side={face} color={color} trim={trim} pattern={item.pattern} patternColor={item.patternColor} />}
       {isBottom(kind) && <HangerClips uid={uid} at={[68, 132]} material={hanger} />}
     </div>
+  );
+}
+
+/** One piece from the front, without rail or hanger. Fills its 200 x 310 parent. */
+export function GarmentPicture({ item }: { item: RailGarment }) {
+  const uid = React.useId();
+  return (
+    <>
+      <Defs uid={uid} />
+      <RailFace uid={uid} item={item} face="front" hanger="none" />
+    </>
   );
 }
 

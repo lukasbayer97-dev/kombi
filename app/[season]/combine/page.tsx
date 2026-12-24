@@ -1,13 +1,26 @@
 import type { Metadata } from "next";
-import { MessageScreen } from "@/components/closet/screens";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { CombineView } from "@/components/outfit/combine-view";
 import { SEASONS } from "@/lib/data/types";
-import { routes } from "@/lib/routes";
+import { parseSeason, SEASON_NAMES } from "@/lib/routes";
 
-export const metadata: Metadata = { title: "Combine" };
+type Props = { params: Promise<{ season: string }> };
+
 export const dynamicParams = false;
 export const generateStaticParams = () => SEASONS.map((season) => ({ season }));
 
-// Temporary: the combine flow arrives in step 4.
-export default function CombinePage() {
-  return <MessageScreen title="Combine" text="Outfit suggestions are not ready yet." action={{ href: routes.home, label: "Choose a season" }} />;
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const season = parseSeason((await params).season);
+  return { title: season && `${SEASON_NAMES[season]} outfit` };
+}
+
+export default async function CombinePage({ params }: Props) {
+  const season = parseSeason((await params).season);
+  if (!season) notFound();
+  return (
+    <Suspense>
+      <CombineView season={season} />
+    </Suspense>
+  );
 }

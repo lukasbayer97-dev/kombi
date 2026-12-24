@@ -115,6 +115,7 @@ export function ShelfGallery({ items, caption, label, renderDetailAction }: {
 
       <div aria-live="polite" className="min-h-[3.25rem] px-6 pt-8 text-center">
         <p key={current?.id ?? "caption"} className="animate-in fade-in text-body font-medium [animation-duration:300ms] motion-reduce:animate-none">{current ? current.name : caption}</p>
+        {current?.description && <p key={`${current.id}-d`} className="mx-auto mt-1 max-w-[42ch] text-caption text-muted-foreground">{current.description}</p>}
       </div>
 
       {opened && openIndex !== null && (
@@ -137,7 +138,7 @@ export function ShelfGallery({ items, caption, label, renderDetailAction }: {
   );
 }
 
-function ShelfFace({ item, face }: { item: ShelfGarment; face: "front" | "back" }) {
+export function ShelfFace({ item, face }: { item: ShelfGarment; face: "front" | "back" }) {
   if (!item.image) {
     return <ShelfArt kind={item.kind ?? "sneakers"} color={item.color ?? "var(--color-muted-foreground)"} pattern={item.pattern} patternColor={item.patternColor} face={face} />;
   }

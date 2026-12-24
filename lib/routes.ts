@@ -3,6 +3,8 @@ import { ITEM_TYPES, SEASONS, type ItemType, type Season } from "./data/types";
 export const SEASON_NAMES: Record<Season, string> = { spring: "Spring", summer: "Summer", autumn: "Autumn", winter: "Winter" };
 export const TYPE_NAMES: Record<ItemType, string> = { top: "Tops", bottom: "Bottoms", outerwear: "Outerwear", shoes: "Shoes", accessory: "Accessories" };
 
+export const PIECE_NAMES: Record<ItemType, string> = { top: "Top", bottom: "Bottoms", outerwear: "Outer", shoes: "Shoes", accessory: "Accessory" };
+
 const TYPE_SLUGS: Record<ItemType, string> = { top: "tops", bottom: "bottoms", outerwear: "outerwear", shoes: "shoes", accessory: "accessories" };
 
 export const TYPE_SLUG_LIST = ITEM_TYPES.map((type) => TYPE_SLUGS[type]);
@@ -19,7 +21,9 @@ export const routes = {
   home: "/",
   season: (season: Season) => `/${season}`,
   closet: (season: Season, type: ItemType) => `/${season}/${TYPE_SLUGS[type]}`,
-  combine: (season: Season, itemIds: string[]) => `/${season}/combine?items=${itemIds.map(encodeURIComponent).join(",")}`,
+  /** `show` is the type to choose now, or "outfit" for the whole outfit. Without it the next missing type comes up. */
+  combine: (season: Season, itemIds: string[], show?: ItemType | "outfit") =>
+    `/${season}/combine?items=${itemIds.map(encodeURIComponent).join(",")}${show ? `&show=${show === "outfit" ? show : TYPE_SLUGS[show]}` : ""}`,
   item: (id: string) => `/items/${encodeURIComponent(id)}`,
   outfits: "/outfits",
   manage: "/closet",
