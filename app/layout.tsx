@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { PageTransition } from "@/components/navigation/page-transition";
 import { SiteHeader } from "@/components/navigation/site-header";
+import { Sky } from "@/components/sky/sky";
 import "./globals.css";
 
 const dmSans = localFont({
@@ -21,7 +22,8 @@ export const viewport: Viewport = { themeColor: "#fafaf8" };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={dmSans.variable}>
-      <body className="flex flex-col font-sans">
+      <body className="relative isolate flex flex-col font-sans">
+        <Sky />
         <PageTransition header={<SiteHeader />}>{children}</PageTransition>
       </body>
     </html>

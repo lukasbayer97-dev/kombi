@@ -1,6 +1,7 @@
 "use client";
 
 import { NavLink } from "@/components/navigation/nav-link";
+import { SkySpot } from "@/components/sky/sky-spot";
 import { ITEM_TYPES, type Season } from "@/lib/data/types";
 import { useItems } from "@/lib/data/use-closet";
 import { routes, SEASON_NAMES, TYPE_NAMES } from "@/lib/routes";
@@ -10,7 +11,7 @@ export function TypePicker({ season }: { season: Season }) {
   const items = useItems();
 
   return (
-    <ChoiceScreen question={SEASON_NAMES[season]}>
+    <ChoiceScreen question={SEASON_NAMES[season]} picture={<SkySpot season={season} hour={0.1} className="min-h-32 flex-1 md:flex-[0_0_42%]" />}>
       {items.status === "error" && <li><ClosetError /></li>}
       {ITEM_TYPES.map((type) => {
         const count = items.status === "ready" ? items.data.filter((item) => item.type === type && item.seasons.includes(season)).length : null;

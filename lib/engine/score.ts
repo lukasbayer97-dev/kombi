@@ -1,5 +1,6 @@
 import type { Item, Season, Subtype } from "@/lib/data/types";
-import { harmony, toOklch, type Harmony } from "./color";
+import { toOklch } from "@/lib/oklab";
+import { harmony, type Harmony } from "./color";
 import { ENGINE } from "./config";
 
 type Rule = keyof typeof ENGINE.weights;

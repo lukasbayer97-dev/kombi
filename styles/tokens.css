@@ -5,7 +5,8 @@
 :root {
   color-scheme: light;
 
-  /* Color: off-white, near-black, one neutral gray. No accent. */
+  /* Color: off-white, near-black, one neutral gray. The only other
+     colors are the clothes and the four season skies in lib/skies.ts. */
   --paper: #fafaf8;
   --ink: #151413;
   --gray: #6b6a67; /* 5.2:1 on paper */
@@ -34,6 +35,7 @@
 
   /* Type: a screen uses at most three of these. */
   --type-display: clamp(2.75rem, 1.1rem + 9vw, 6.5rem);
+  --type-sheet: clamp(2rem, 0.9rem + 3.2vw, 4.25rem);
   --type-title: clamp(1.5rem, 1.3rem + 0.9vw, 2rem);
   --type-body: 1rem;
   --type-caption: 0.8125rem;

@@ -84,5 +84,16 @@ export function createDexieRepository(name = "kombi"): ClosetRepository {
     async removeOutfit(id) {
       await db.outfits.delete(id);
     },
+
+    async exportCloset() {
+      return db.transaction("r", db.items, db.outfits, async () => ({ items: await db.items.toArray(), outfits: await db.outfits.toArray() }));
+    },
+
+    async importCloset({ items, outfits }) {
+      await db.transaction("rw", db.items, db.outfits, async () => {
+        await db.items.bulkPut(items);
+        await db.outfits.bulkPut(outfits);
+      });
+    },
   };
 }

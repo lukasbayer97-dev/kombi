@@ -24,7 +24,7 @@ export const routes = {
   /** `show` is the type to choose now, or "outfit" for the whole outfit. Without it the next missing type comes up. */
   combine: (season: Season, itemIds: string[], show?: ItemType | "outfit") =>
     `/${season}/combine?items=${itemIds.map(encodeURIComponent).join(",")}${show ? `&show=${show === "outfit" ? show : TYPE_SLUGS[show]}` : ""}`,
-  item: (id: string) => `/items/${encodeURIComponent(id)}`,
+  item: (id: string, season?: Season) => `/items/${encodeURIComponent(id)}${season ? `?season=${season}` : ""}`,
   outfits: "/outfits",
   manage: "/closet",
   add: (season?: Season, type?: ItemType) => (season && type ? `/add?season=${season}&type=${TYPE_SLUGS[type]}` : "/add"),

@@ -1,5 +1,7 @@
 import type { Item, NewItem, Outfit } from "./types";
 
+export interface ClosetData { items: Item[]; outfits: Outfit[] }
+
 /**
  * The only way the app reads or writes the closet. The local implementation is
  * in dexie-repository.ts; a synced one can replace it without touching the UI.
@@ -22,4 +24,8 @@ export interface ClosetRepository {
 
   saveOutfit(outfit: Pick<Outfit, "itemIds" | "season">): Promise<Outfit>;
   removeOutfit(id: string): Promise<void>;
+
+  exportCloset(): Promise<ClosetData>;
+  /** Adds everything. A piece or outfit that is already here is replaced by the imported one. */
+  importCloset(data: ClosetData): Promise<void>;
 }

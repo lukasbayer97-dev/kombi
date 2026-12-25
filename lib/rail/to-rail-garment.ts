@@ -2,7 +2,7 @@ import type { ShelfKind } from "@/components/illustrations/shelf-art";
 import type { GarmentKind, RailGarment } from "@/components/ui/product-rail-gallery";
 import { SEASONS, type Item, type ItemType, type Subtype } from "@/lib/data/types";
 
-const ILLUSTRATIONS = {
+export const ILLUSTRATIONS = {
   "t-shirt": "tee", "long-sleeve": "knit", shirt: "shirt", knit: "knit", hoodie: "hoodie",
   jeans: "trousers", chinos: "trousers", trousers: "trousers", shorts: "shorts",
   overshirt: "shirt", jacket: "jacket", coat: "coat",

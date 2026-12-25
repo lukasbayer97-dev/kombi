@@ -9,3 +9,5 @@ next-env.d.ts
 .DS_Store
 # Closet exports contain personal photos
 *.kombi
+# Copied from node_modules by scripts/cutout-assets.mjs
+public/cutout/

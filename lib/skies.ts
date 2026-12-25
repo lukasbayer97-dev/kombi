@@ -1,0 +1,52 @@
+import type { Season } from "./data/types";
+
+/**
+ * Four skies, one per season, painted like bokashi prints: a few colors that
+ * run into each other from top to bottom. `at` is the height of each color,
+ * from 0 (top) to 1 (horizon).
+ */
+export type Sky = { line: string; colors: readonly { hex: string; at: number }[] };
+
+export const SKIES: Record<Season, Sky> = {
+  // Lilac dawn over blossom.
+  spring: {
+    line: "First blossom",
+    colors: [{ hex: "#9a9bd8", at: 0 }, { hex: "#b9cdf0", at: 0.28 }, { hex: "#f6ecdf", at: 0.55 }, { hex: "#f4bccb", at: 0.8 }, { hex: "#e58bae", at: 1 }],
+  },
+  // Deep blue noon over a field of grain.
+  summer: {
+    line: "Long, bright days",
+    colors: [{ hex: "#123a8c", at: 0 }, { hex: "#3488d8", at: 0.27 }, { hex: "#e3f0ee", at: 0.52 }, { hex: "#f6de62", at: 0.74 }, { hex: "#d29a1e", at: 1 }],
+  },
+  // A cool evening above burning leaves.
+  autumn: {
+    line: "Low sun",
+    colors: [{ hex: "#a5a3e2", at: 0 }, { hex: "#a9bbdd", at: 0.32 }, { hex: "#f0a35c", at: 0.55 }, { hex: "#ee6a24", at: 0.78 }, { hex: "#c5301c", at: 1 }],
+  },
+  // Night that clears towards snow.
+  winter: {
+    line: "Light on snow",
+    colors: [{ hex: "#070d30", at: 0 }, { hex: "#123a8a", at: 0.3 }, { hex: "#4a9ade", at: 0.56 }, { hex: "#bfdcf0", at: 0.8 }, { hex: "#e6e8f3", at: 1 }],
+  },
+};
+
+export const COLORS_PER_SKY = 5;
+
+/** The sky without grain, for browsers that cannot paint it. */
+export const skyGradient = (season: Season) => `linear-gradient(in oklab to bottom, ${SKIES[season].colors.map(({ hex, at }) => `${hex} ${at * 100}%`).join(", ")})`;
+
+/**
+ * Decides which painted sheet goes to which place on a new screen. A sheet
+ * keeps its season; a lone sheet changes color instead of being replaced.
+ * Returns for each place the index of its sheet, or -1 for a new one.
+ */
+export function matchSheets(sheets: readonly { season: Season; leaving: boolean }[], places: readonly Season[]): number[] {
+  const taken = new Set<number>();
+  const present = sheets.flatMap((sheet, i) => (sheet.leaving ? [] : [i]));
+  return places.map((season) => {
+    let match = sheets.findIndex((sheet, i) => sheet.season === season && !taken.has(i));
+    if (match < 0 && places.length === 1 && present.length === 1) match = present[0]!;
+    if (match >= 0) taken.add(match);
+    return match;
+  });
+}

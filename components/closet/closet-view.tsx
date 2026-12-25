@@ -36,15 +36,18 @@ export function ClosetView({ season, type }: { season: Season; type: ItemType })
           <Suspense>
             <Pieces
               all={matching}
+              season={season}
+              hour={0.4}
               type={type}
               label={name}
               actions={({ id }) => (
                 <>
                   <TextLink href={routes.combine(season, [id])}>Combine this</TextLink>
-                  <TextLink href={routes.item(id)} className="text-muted-foreground no-underline hover:text-foreground">Edit</TextLink>
+                  <TextLink href={routes.item(id, season)} className="text-muted-foreground no-underline hover:text-foreground">Edit</TextLink>
                 </>
               )}
             />
+            <div className="flex justify-center"><TextLink href={routes.add(season, type)} className="text-muted-foreground no-underline hover:text-foreground">Add clothes</TextLink></div>
           </Suspense>
         )}
       </div>

@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ClosetError, MessageScreen, textActionClass, TextLink } from "@/components/closet/screens";
 import { Pieces, type Notes } from "@/components/closet/pieces";
+import { SkySpot } from "@/components/sky/sky-spot";
 import { closet, type Item, type ItemType, type Season } from "@/lib/data";
 import { useItems, useOutfits } from "@/lib/data/use-closet";
 import { isComplete, shuffle, suggest } from "@/lib/engine";
@@ -64,7 +65,8 @@ function Combine({ season, all, outfit }: { season: Season; all: Item[]; outfit:
         </div>
       </div>
 
-      <ul aria-label="Your outfit" className={cn("mx-auto flex w-full justify-center px-gutter", whole ? "my-auto max-w-6xl flex-wrap gap-x-3 gap-y-4 py-6 sm:flex-nowrap sm:gap-6" : "mt-3 max-w-xl gap-2 sm:gap-5")}>
+      <ul aria-label="Your outfit" className={cn("relative mx-auto flex w-full justify-center px-gutter", whole ? "my-auto max-w-6xl flex-wrap gap-x-3 gap-y-4 py-6 sm:flex-nowrap sm:gap-6" : "mt-3 max-w-xl gap-2 sm:gap-5")}>
+        {whole && <li aria-hidden="true" className="absolute -inset-x-16 -inset-y-10 -z-10"><SkySpot season={season} hour={1} strength={0.45} soft={110} className="h-full" /></li>}
         {WEAR_ORDER.map((type) => {
           const item = outfit.find((piece) => piece.type === type);
           const current = shown === type;
@@ -131,6 +133,8 @@ function Choices({ season, all, outfit, type, swapping, onChoose }: { season: Se
     <div className="flex flex-1 flex-col justify-center">
       <Pieces
         all={items}
+        season={season}
+        hour={0.4 + Math.min(outfit.length, 3) * 0.15}
         type={type}
         label={`${matches ? "Suggested" : "Closest"} ${names}`}
         caption={matches ? "Best match first" : `Nothing matches well. ${items.length === 1 ? "This comes" : "These come"} closest.`}

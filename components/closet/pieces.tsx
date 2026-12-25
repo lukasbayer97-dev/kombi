@@ -4,8 +4,9 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useMemo } from "react";
 import type { ShelfKind } from "@/components/illustrations/shelf-art";
 import { ClothingRailHero, type GarmentKind } from "@/components/ui/product-rail-gallery";
+import { SkySpot } from "@/components/sky/sky-spot";
 import { ShelfGallery } from "@/components/ui/shelf-gallery";
-import type { Item, ItemType } from "@/lib/data/types";
+import type { Item, ItemType, Season } from "@/lib/data/types";
 import { pageOf } from "@/lib/rail/paging";
 import { photoUrl } from "@/lib/rail/photo-url";
 import { hangs, toRailGarment } from "@/lib/rail/to-rail-garment";
@@ -16,9 +17,12 @@ import { textActionClass, TextLink } from "./screens";
 export type Notes = ReadonlyMap<string, { description?: string; details?: string[] }>;
 
 /** Hangs the pieces on the rail or puts them on the shelf, twelve at a time. */
-export function Pieces({ all, type, label, caption, notes, maxHeight, actions }: {
+export function Pieces({ all, season, hour, type, label, caption, notes, maxHeight, actions }: {
   /** Pieces of one type. Keep the same list between renders, or the rail starts over. */
   all: Item[];
+  season: Season;
+  /** Time of day in the sky behind the pieces. */
+  hour: number;
   type: ItemType;
   label: string;
   /** Shown while no piece is selected. Defaults to the number of pieces. */
@@ -43,7 +47,8 @@ export function Pieces({ all, type, label, caption, notes, maxHeight, actions }:
   };
 
   return (
-    <div>
+    <div className="relative">
+      <SkySpot season={season} hour={hour} strength={0.6} soft={150} className="absolute -inset-x-40 -top-4 bottom-16 -z-10" />
       {/* A new key per page: the rail keeps positions and selection by place. */}
       {hangs(type)
         ? <ClothingRailHero key={page} items={hanging} aria-label={label} hanger="wood" maxHeight={maxHeight} caption={caption ?? count} renderDetailAction={actions} />

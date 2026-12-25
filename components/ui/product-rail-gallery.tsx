@@ -1041,10 +1041,9 @@ export function ClothingRailHero({
       data-mode={size.carousel ? "carousel" : "rail"}
       data-active={active ?? ""}
       aria-roledescription="clothing rail"
-      className={`relative isolate w-full overflow-hidden bg-background text-foreground ${className ?? ""}`}
+      className={`relative isolate w-full overflow-hidden text-foreground ${className ?? ""}`}
     >
       <Defs uid={uid} />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,transparent,black_30%,black_70%,transparent)]" style={{ background: "radial-gradient(120% 70% at 18% 0%, color-mix(in oklab, var(--color-foreground) 7%, transparent), transparent 62%), linear-gradient(to bottom, transparent 55%, color-mix(in oklab, var(--color-foreground) 5%, transparent))" }} />
       {(eyebrow || heading) && (
         <header className="relative z-10 flex flex-col items-center gap-2 px-6 pt-8 text-center">
           {eyebrow && <p className="text-caption text-muted-foreground">{eyebrow}</p>}
@@ -1198,6 +1197,20 @@ export function GarmentPicture({ item }: { item: RailGarment }) {
     <>
       <Defs uid={uid} />
       <RailFace uid={uid} item={item} face="front" hanger="none" />
+    </>
+  );
+}
+
+/** Hanger and photo area exactly as on the rail, for placing a photo. Fills its 200 x 310 parent. */
+export function HungFrame({ kind, children }: { kind: GarmentKind; children: React.ReactNode }) {
+  const uid = React.useId();
+  return (
+    <>
+      <Defs uid={uid} />
+      <Hanger uid={uid} side="front" kind={kind} illustrated={false} material="wood" />
+      {/* Same place as Photo. */}
+      <div className="absolute inset-x-[4%] bottom-0 top-[8%]">{children}</div>
+      {isBottom(kind) && <HangerClips uid={uid} at={[68, 132]} material="wood" />}
     </>
   );
 }
