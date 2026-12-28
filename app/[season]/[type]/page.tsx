@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { ClosetView } from "@/components/closet/closet-view";
 import { SEASONS } from "@/lib/data/types";
@@ -6,6 +6,7 @@ import { parseSeason, parseType, SEASON_NAMES, TYPE_NAMES, TYPE_SLUG_LIST } from
 
 type Props = { params: Promise<{ season: string; type: string }> };
 
+export const viewport: Viewport = { themeColor: "#ffffff" };
 export const dynamicParams = false;
 export const generateStaticParams = () => SEASONS.flatMap((season) => TYPE_SLUG_LIST.map((type) => ({ season, type })));
 

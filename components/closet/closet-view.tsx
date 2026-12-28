@@ -16,7 +16,7 @@ export function ClosetView({ season, type }: { season: Season; type: ItemType })
   const name = `${SEASON_NAMES[season]} ${TYPE_NAMES[type].toLowerCase()}`;
 
   return (
-    <div className="flex flex-1 flex-col pb-6 pt-2">
+    <div data-white className="flex flex-1 flex-col pb-6 pt-2">
       <div className="px-gutter">
         <h1 tabIndex={-1} className="text-title font-medium">{name}</h1>
         <Switcher label="Season" options={SEASONS.map((s) => ({ href: routes.closet(s, type), name: SEASON_NAMES[s], current: s === season }))} className="mt-3" />
@@ -36,8 +36,6 @@ export function ClosetView({ season, type }: { season: Season; type: ItemType })
           <Suspense>
             <Pieces
               all={matching}
-              season={season}
-              hour={0.4}
               type={type}
               label={name}
               actions={({ id }) => (

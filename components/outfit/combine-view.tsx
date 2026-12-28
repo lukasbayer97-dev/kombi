@@ -60,7 +60,7 @@ function Combine({ season, all, outfit }: { season: Season; all: Item[]; outfit:
   const complete = isComplete(all, outfit, season);
 
   return (
-    <div className="flex flex-1 flex-col pb-6 pt-2">
+    <div data-white className="flex flex-1 flex-col pb-6 pt-2">
       <div className="flex flex-wrap items-center justify-between gap-x-8 px-gutter">
         <h1 tabIndex={-1} className="text-title font-medium">{SEASON_NAMES[season]} outfit</h1>
         <div className="flex gap-6">
@@ -137,8 +137,6 @@ function Choices({ season, all, outfit, type, swapping, onChoose }: { season: Se
     <div className="flex flex-1 flex-col justify-center">
       <Pieces
         all={items}
-        season={season}
-        hour={0.4 + Math.min(outfit.length, 3) * 0.15}
         type={type}
         label={`${matches ? "Suggested" : "Closest"} ${names}`}
         caption={matches ? "Best match first" : `Nothing matches well. ${items.length === 1 ? "This comes" : "These come"} closest.`}

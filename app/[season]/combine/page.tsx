@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CombineView } from "@/components/outfit/combine-view";
@@ -7,6 +7,7 @@ import { parseSeason, SEASON_NAMES } from "@/lib/routes";
 
 type Props = { params: Promise<{ season: string }> };
 
+export const viewport: Viewport = { themeColor: "#ffffff" };
 export const dynamicParams = false;
 export const generateStaticParams = () => SEASONS.map((season) => ({ season }));
 

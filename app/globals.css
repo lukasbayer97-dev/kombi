@@ -237,6 +237,11 @@
   }
 }
 
+/* Clothes on the rack or the shelf stand on pure white. */
+body:has([data-white]) {
+  --background: var(--white);
+}
+
 /* A season fills its page. The wave in sky.tsx paints the color first, then the
    page takes it over, so it is also there on reload and past the edges. */
 body:has([data-wave]) {

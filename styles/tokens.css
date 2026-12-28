@@ -8,6 +8,7 @@
   /* Color: off-white, near-black, one neutral gray in two tones. The only other
      colors are the clothes and the four season skies in lib/skies.ts. */
   --paper: #fafaf8;
+  --white: #ffffff; /* behind the rack and the shelf, so that clothes show their true color */
   --ink: #151413;
   --gray: #737270; /* 4.6:1 on paper, for secondary text */
   --gray-soft: #908f8b; /* 3.1:1, only for large or decorative text */
