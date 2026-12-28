@@ -74,7 +74,10 @@ void main() {
     }
     lab.x += grain * 0.05;
     float bend = p.x * 2.0 - 1.0;
-    lab.x += look[s].w * (0.05 * (1.0 - bend * bend) * (1.0 - p.x) - 0.13 * pow(abs(bend), 5.0) * (bend > 0.0 ? 1.0 : 0.55));
+    float shade = look[s].w * (0.05 * (1.0 - bend * bend) * (1.0 - p.x) - 0.13 * pow(abs(bend), 5.0) * (bend > 0.0 ? 1.0 : 0.55));
+    lab.x += shade;
+    // A shadow would turn pale colors gray, so they gain a little color there.
+    lab.yz *= 1.0 - min(shade, 0.0) * 3.0 * (1.0 - smoothstep(0.05, 0.12, length(lab.yz)));
 
     float alpha = cover * look[s].x;
     painted = vec4(toRgb(lab) * alpha, alpha) + painted * (1.0 - alpha);

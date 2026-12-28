@@ -11,7 +11,7 @@ export const SKIES: Record<Season, Sky> = {
   // Lilac dawn over blossom.
   spring: {
     line: "First blossom",
-    colors: [{ hex: "#9a9bd8", at: 0 }, { hex: "#b9cdf0", at: 0.28 }, { hex: "#f6ecdf", at: 0.55 }, { hex: "#f4bccb", at: 0.8 }, { hex: "#e58bae", at: 1 }],
+    colors: [{ hex: "#7d78e0", at: 0 }, { hex: "#8dbcf8", at: 0.28 }, { hex: "#ffeecb", at: 0.52 }, { hex: "#ff9fbe", at: 0.75 }, { hex: "#ea4c8b", at: 1 }],
   },
   // Deep blue noon over a field of grain.
   summer: {
