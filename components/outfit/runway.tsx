@@ -260,11 +260,11 @@ export function Runway({ looks, startId }: { looks: Look[]; startId?: string }) 
 
         {count > 1 && (
           <>
-            <div className={cn("relative hidden items-center gap-5 px-8 pb-6 pt-1 transition-opacity duration-(--motion-base) md:flex", zoomed && "invisible opacity-0")}>
+            <div className={cn("relative hidden items-center gap-3 px-8 lg:gap-5 pb-6 pt-1 transition-opacity duration-(--motion-base) md:flex", zoomed && "invisible opacity-0")}>
               <IconButton label="Previous look" disabled={atStart} onClick={() => moveTo(place - 1)}><svg viewBox="0 0 26 14" className="w-6 transition-transform duration-(--motion-base) group-hover:-translate-x-1" {...STROKE}><path d="M25 7H1M7 1 1 7l6 6" /></svg></IconButton>
               <div className="flex min-w-0 flex-1 gap-1.5">
                 {count <= MAX_TICKS ? looks.map((tick, i) => (
-                  <button key={tick.outfit.id} type="button" aria-current={i === index || undefined} aria-label={`Look ${i + 1}: ${nameOf(tick)}`} onClick={() => moveTo(placeOf(i, place, count))} className={cn("group flex h-11 min-w-3.5 flex-col justify-center gap-2 text-left text-caption tabular-nums transition-[flex-basis,color] duration-(--motion-slow) ease-kombi motion-reduce:transition-none", i === index ? "shrink-0 basis-[11.875rem] text-foreground" : "shrink basis-11 text-foreground/75 hover:text-foreground")}>
+                  <button key={tick.outfit.id} type="button" aria-current={i === index || undefined} aria-label={`Look ${i + 1}: ${nameOf(tick)}`} onClick={() => moveTo(placeOf(i, place, count))} className={cn("group flex h-11 min-w-5 flex-col justify-center gap-2 text-left text-caption tabular-nums transition-[flex-basis,color] duration-(--motion-slow) ease-kombi motion-reduce:transition-none", i === index ? "min-w-20 shrink-[4] basis-[11.875rem] text-foreground" : "shrink basis-11 text-foreground/75 hover:text-foreground")}>
                     <span className="relative h-0.5 w-full overflow-hidden bg-foreground/15"><Fill shown={i <= index} faint={i < index} timed={i === index && playing} key={i === index ? `${place}${playing}` : "idle"} /></span>
                     <span className="truncate">{number(i)}{i === index && <span className="ml-3">{nameOf(tick)}</span>}</span>
                   </button>

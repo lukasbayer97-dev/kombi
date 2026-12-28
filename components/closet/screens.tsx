@@ -1,14 +1,14 @@
 import { cn } from "@/lib/utils";
 import { NavLink } from "@/components/navigation/nav-link";
 
-/** One decision per screen: a quiet question above very large answers. */
+/** One decision per screen: a question above larger answers. */
 export function ChoiceScreen({ question, picture, children }: { question: React.ReactNode; picture?: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="flex flex-1 flex-col gap-6 px-gutter pb-6 pt-2 md:flex-row-reverse md:gap-gutter">
       {picture}
       <div className="flex flex-col justify-center md:flex-1 md:pb-section md:pt-6">
-        <h1 tabIndex={-1} className="text-body text-muted-foreground">{question}</h1>
-        <ul className="mt-2 flex flex-col items-start gap-1 md:mt-6">{children}</ul>
+        <h1 tabIndex={-1} className="text-title font-medium">{question}</h1>
+        <ul className="mt-2 flex flex-col items-start gap-1 md:mt-5 md:gap-2">{children}</ul>
       </div>
     </div>
   );
