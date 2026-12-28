@@ -2,11 +2,20 @@
 
 import { motion, MotionConfig, useReducedMotion } from "framer-motion";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useRef, useState, useTransition } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import { DURATION, EASE, EASE_AWAY, WAVE } from "@/lib/motion";
-import { depthOf, frameOf, groundOf, pageOf } from "@/lib/routes";
+import { depthOf, frameOf, groundOf, hasOwnGround, pageOf } from "@/lib/routes";
+import type { Ground } from "@/lib/skies";
 
 const NavigateContext = createContext<(href: string) => void>(() => {});
+
+const GroundContext = createContext<(ground: Ground | undefined) => void>(() => {});
+
+/** Colors a page whose address alone does not tell its color, see hasOwnGround. */
+export function useOwnGround(ground: Ground | undefined) {
+  const report = useContext(GroundContext);
+  useLayoutEffect(() => report(ground), [report, ground]);
+}
 
 /** Fades the current page out, then navigates. */
 export const useNavigate = () => useContext(NavigateContext);
@@ -21,7 +30,7 @@ export function PageTransition({ header, children }: { header: React.ReactNode; 
   const router = useRouter();
   const reduced = useReducedMotion();
   const [pending, startTransition] = useTransition();
-  const [page, setPage] = useState({ pathname, step: 0, first: true, wait: 0 });
+  const [page, setPage] = useState({ pathname, step: 0, first: true, stays: false, wait: 0 });
   const [target, setTarget] = useState<string | null>(null);
   /** Between two closet pages only the [data-swap] part changes. */
   const [within, setWithin] = useState(false);
@@ -30,7 +39,7 @@ export function PageTransition({ header, children }: { header: React.ReactNode; 
   const shown = useRef(pathname);
 
   if (page.pathname !== pathname) {
-    setPage({ pathname, step: Math.sign(depthOf(pathname) - depthOf(page.pathname)), first: false, wait: reduced ? 0 : groundOf(pathname) ? WAVE.middle - DURATION.fast : groundOf(page.pathname) ? 0.2 : 0 });
+    setPage({ pathname, step: Math.sign(depthOf(pathname) - depthOf(page.pathname)), first: false, stays: frameOf(pathname) === frameOf(page.pathname), wait: reduced ? 0 : groundOf(pathname) ? WAVE.middle - DURATION.fast : groundOf(page.pathname) ? 0.2 : 0 });
     setTarget(null);
   }
 
@@ -61,7 +70,13 @@ export function PageTransition({ header, children }: { header: React.ReactNode; 
 
   const leaving = target !== null || pending;
 
-  const wave = groundOf(target ?? pathname);
+  // A page with a color of its own keeps the one before until it knows.
+  const [own, setOwn] = useState<{ pathname: string; ground: Ground | undefined } | null>(null);
+  const report = useCallback((ground: Ground | undefined) => setOwn({ pathname, ground }), [pathname]);
+  const unknown = hasOwnGround(target ?? pathname) && (target !== null || own?.pathname !== pathname);
+  const next = target === null && own?.pathname === pathname && hasOwnGround(pathname) ? own.ground : groundOf(target ?? pathname);
+  const [wave, setWave] = useState(next);
+  if (!unknown && wave !== next) setWave(next);
   /** The header changes its text color when the wave gets there. */
   const [reached, setReached] = useState(wave);
   useEffect(() => {
@@ -76,9 +91,10 @@ export function PageTransition({ header, children }: { header: React.ReactNode; 
 
   return (
     <NavigateContext value={navigate}>
+      <GroundContext value={report}>
       <MotionConfig reducedMotion="user">
         <div data-wave={wave} data-ground={reached} className="contents">{header}</div>
-        <main ref={main} data-ground={groundOf(pathname)} className="flex flex-1 flex-col overflow-x-clip">
+        <main ref={main} data-ground={page.stays || hasOwnGround(pathname) ? reached : groundOf(pathname)} className="flex flex-1 flex-col overflow-x-clip">
           <motion.div
             key={frameOf(pathname)}
             className="flex flex-1 flex-col"
@@ -91,6 +107,7 @@ export function PageTransition({ header, children }: { header: React.ReactNode; 
           </motion.div>
         </main>
       </MotionConfig>
+      </GroundContext>
     </NavigateContext>
   );
 }

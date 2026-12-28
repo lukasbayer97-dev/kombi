@@ -14,8 +14,8 @@ type Spot = {
   height: number;
 };
 
-// On the rail a photo is drawn at 92% and starts at 24.8. These put the collar
-// just above the hanger (28 on the rail) and the waistband in the clips (50).
+// Photos were first placed for a rail that drew them at 92%, starting at 24.8.
+// Kept, so that new photos line up with the ones already stored.
 const fromRail = (y: number) => (y - 24.8) / 0.92;
 const hung = (top: number, hem: number): Spot => ({ edge: "top", at: fromRail(top), width: 194, height: fromRail(hem) - fromRail(top) });
 const standing = (width: number, height: number): Spot => ({ edge: "bottom", at: 305, width, height });
@@ -40,7 +40,7 @@ export function place(subtype: Subtype, size: { width: number; height: number })
   return { x: (CANVAS.width - width) / 2, y: spot.edge === "top" ? spot.at : spot.at - height, width, height };
 }
 
-/** Scales from the hanger or the shelf, so the piece stays attached, then moves. */
+/** Scales from the collar or the sole, so the piece stays attached, then moves. */
 export function adjust(box: Box, subtype: Subtype, scale: number, offset: { x: number; y: number }): Box {
   const width = box.width * scale;
   const height = box.height * scale;

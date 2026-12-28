@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icons";
 import { PiecePicture } from "@/components/outfit/piece-picture";
 import { SkySpot } from "@/components/sky/sky-spot";
-import type { Item, ItemType, Season, Subtype } from "@/lib/data/types";
+import type { Item, Season } from "@/lib/data/types";
 import { CUTOUT_DOWNLOAD_MB } from "@/lib/photo/cutout";
 import { cn } from "@/lib/utils";
 import { PhotoFrame } from "./photo-frame";
@@ -13,10 +13,8 @@ import { pictureOf, VIEWS, type PhotoState, type usePhotos, type View } from "./
 
 const VIEW_NAMES: Record<View, string> = { front: "Front", back: "Back", side: "Side" };
 
-export function PhotoEditor({ control, type, subtype, season, sample, error }: {
+export function PhotoEditor({ control, season, sample, error }: {
   control: ReturnType<typeof usePhotos>;
-  type: ItemType;
-  subtype: Subtype;
   /** Whose sky to show while a photo is prepared. */
   season: Season;
   /** A piece without photos shows its drawing. */
@@ -56,8 +54,6 @@ export function PhotoEditor({ control, type, subtype, season, sample, error }: {
       <div className={cn("mt-2 rounded-lg py-3 transition-colors duration-(--motion-fast)", over && "bg-muted")}>
         {photo.status === "ready" ? (
           <PhotoFrame
-            type={type}
-            subtype={subtype}
             url={pictureOf(photo).url}
             box={control.boxOf(photo)}
             name={VIEW_NAMES[view]}

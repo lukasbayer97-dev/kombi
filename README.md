@@ -1,6 +1,6 @@
 # Kombi
 
-Outfits from the clothes you already own. Choose a season and a type of clothing, browse your pieces on a rail, pick one, and Kombi suggests what goes with it.
+Outfits from the clothes you already own. Choose a season and a type of clothing, look around an endless grid of your pieces, pick one, and Kombi suggests what goes with it.
 
 Everything stays in the browser: there is no login and no server. Clothes, photos and outfits are stored in IndexedDB, and "My closet" exports them to one file.
 
@@ -17,8 +17,9 @@ npm run dev
 
 - `lib/data`: the only way to read or write the closet
 - `lib/engine`: suggestions; all rules and weights are in `config.ts`
-- `lib/photo`: background removal, placing on the hanger, color detection
-- `lib/skies.ts`, `components/sky`: the four season skies
+- `lib/photo`: background removal, placing on the canvas, color detection
+- `components/closet/clothes-grid.tsx`, `lib/pieces`: the endless grid
+- `lib/skies.ts`, `components/sky`: the four season skies and the color of every page
 - `lib/runway.ts`, `components/outfit`: the outfit builder and the outfit ring
 - `styles/tokens.css`: colors, type sizes, spacing and motion
 

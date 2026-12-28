@@ -4,8 +4,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ClosetError, MessageScreen } from "@/components/closet/screens";
-import { Pieces, type Notes } from "@/components/closet/pieces";
-import { useNavigate } from "@/components/navigation/page-transition";
+import { ClothesGrid, type Note } from "@/components/closet/clothes-grid";
+import { useNavigate, useOwnGround } from "@/components/navigation/page-transition";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { closet, type Item, type ItemType, type Outfit, type Season } from "@/lib/data";
 import { useItems, useOutfits } from "@/lib/data/use-closet";
@@ -13,6 +13,7 @@ import { isComplete, shuffle, suggest } from "@/lib/engine";
 import { DURATION, EASE, EASE_AWAY } from "@/lib/motion";
 import { readOutfit, readShown, sameOutfit, WEAR_ORDER, withPiece } from "@/lib/outfit-state";
 import { PIECE_NAMES, routes, SEASON_NAMES, TYPE_NAMES } from "@/lib/routes";
+import { typeGround } from "@/lib/skies";
 import { cn } from "@/lib/utils";
 import { PiecePicture } from "./piece-picture";
 
@@ -60,9 +61,11 @@ function Combine({ season, all, outfit }: { season: Season; all: Item[]; outfit:
   const worn = shown === "outfit" ? undefined : outfit.find(({ type }) => type === shown);
   const whole = shown === "outfit";
   const complete = isComplete(all, outfit, season);
+  // Each step has the color of what comes next. The whole outfit stands on white.
+  useOwnGround(shown === "outfit" ? undefined : typeGround(season, shown));
 
   return (
-    <div data-white className="flex flex-1 flex-col pb-6 pt-2">
+    <div data-white={whole || undefined} className={cn("flex flex-1 flex-col pt-2", whole && "pb-6")}>
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-gutter">
         <h1 tabIndex={-1} className="text-title font-medium">{SEASON_NAMES[season]} outfit</h1>
         <div className="flex gap-2 sm:gap-3">
@@ -71,13 +74,13 @@ function Combine({ season, all, outfit }: { season: Season; all: Item[]; outfit:
         </div>
       </div>
 
-      <ul key={String(whole)} aria-label="Your outfit" className={cn("relative mx-auto flex w-full justify-center px-gutter", whole ? "my-auto max-w-6xl flex-wrap gap-x-3 gap-y-4 py-6 sm:flex-nowrap sm:gap-6" : "mt-3 max-w-xl gap-2 sm:gap-5")}>
+      <ul key={String(whole)} aria-label="Your outfit" className={cn("relative mx-auto flex w-full justify-center px-gutter", whole ? "my-auto max-w-6xl flex-wrap gap-x-3 gap-y-4 py-6 sm:flex-nowrap sm:gap-6" : "mt-1 max-w-xl gap-0.5 min-[375px]:gap-2 sm:gap-8")}>
         {WEAR_ORDER.map((type, i) => {
           const item = outfit.find((piece) => piece.type === type);
           const current = shown === type;
           if (whole && !item) return null;
           return (
-            <li key={type} className={cn("min-w-0", whole ? "w-[28%] sm:w-auto sm:max-w-52 sm:flex-1" : "max-w-24 flex-1")}>
+            <li key={type} className={cn("min-w-0", whole ? "w-[28%] sm:w-auto sm:max-w-52 sm:flex-1" : "max-w-20 flex-1")}>
               <button
                 type="button"
                 aria-current={current || undefined}
@@ -106,7 +109,7 @@ function Combine({ season, all, outfit }: { season: Season; all: Item[]; outfit:
         <div className="flex flex-col items-center gap-3 px-gutter pb-section"><h2 ref={status} tabIndex={-1} className="text-center text-body text-muted-foreground outline-none">{complete ? "Choose a piece to swap or remove it." : "Something is still missing."}</h2>{!complete && <Button icon="forward" onClick={() => go(outfit, undefined)}>Continue</Button>}</div>
       ) : (
         <>
-          <div className="mt-2 flex min-h-touch flex-wrap items-center justify-center gap-x-3 px-gutter text-center">
+          <div className="mb-2 flex min-h-touch flex-wrap items-center justify-center gap-x-3 px-gutter text-center">
             <h2 ref={status} tabIndex={-1} className="text-body text-muted-foreground outline-none">{worn ? worn.name : `Choose ${TYPE_NAMES[shown].toLowerCase()}`}</h2>
             {worn && <Button variant="quiet" icon="remove" onClick={() => go(outfit.filter((piece) => piece !== worn), outfit.length > 1 ? shown : undefined, `${worn.name} removed`)}>Remove</Button>}
             {!worn && complete && <Button variant="secondary" icon="forward" onClick={() => go(outfit, "outfit")}>See outfit</Button>}
@@ -142,7 +145,7 @@ function Arriving({ item, place }: { item: Item; place: number }) {
 function Choices({ season, all, outfit, type, swapping, onChoose }: { season: Season; all: Item[]; outfit: Item[]; type: ItemType; swapping: boolean; onChoose: (item: Item) => void }) {
   const { list, matches } = useMemo(() => suggest(all, outfit, season, type), [all, outfit, season, type]);
   const items = useMemo(() => list.map(({ item }) => item), [list]);
-  const notes: Notes = useMemo(() => new Map(list.map(({ item, reason, score }) => [item.id, { description: reason, details: [`Match ${score} of 100`] }])), [list]);
+  const notes = useMemo(() => new Map<string, Note>(list.map(({ item, reason, score }, i) => [item.id, { corner: matches && i === 0 ? "Best match" : `${score}%`, line: reason, details: [reason, `${score}% match`] }])), [list, matches]);
   const names = TYPE_NAMES[type].toLowerCase();
 
   if (items.length === 0) {
@@ -155,27 +158,20 @@ function Choices({ season, all, outfit, type, swapping, onChoose }: { season: Se
   }
 
   return (
-    <div className="flex flex-1 flex-col justify-center">
-      <Pieces
-        all={items}
+    <>
+      {!matches && <p className="mb-3 px-gutter text-center text-caption text-muted-foreground">{`Nothing matches well. ${items.length === 1 ? "This comes" : "These come"} closest.`}</p>}
+      <ClothesGrid
+        items={items}
+        season={season}
         type={type}
+        className="kombi-rise min-h-[22rem] flex-1"
         label={`${matches ? "Suggested" : "Closest"} ${names}`}
-        caption={matches ? "Best match first" : `Nothing matches well. ${items.length === 1 ? "This comes" : "These come"} closest.`}
         notes={notes}
-        maxHeight={290}
-        actions={({ id }) => (
-          <Button
-            icon={swapping ? "swap" : "plus"}
-            onClick={() => {
-              const item = items.find((piece) => piece.id === id);
-              if (item) onChoose(item);
-            }}
-          >
-            {swapping ? "Swap" : "Add to outfit"}
-          </Button>
+        actions={(item, leave) => (
+          <Button icon={swapping ? "swap" : "plus"} onClick={() => leave(() => onChoose(item))}>{swapping ? "Swap" : "Add to outfit"}</Button>
         )}
       />
-    </div>
+    </>
   );
 }
 

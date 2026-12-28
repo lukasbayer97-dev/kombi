@@ -142,7 +142,7 @@ export function ItemEditor({ item, startType = "top", startSeason }: { item?: It
 
       <form noValidate className="mt-2 grid gap-x-16 gap-y-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]" onSubmit={(event) => { event.preventDefault(); void save(false); }}>
         <div className="md:sticky md:top-6 md:self-start">
-          <PhotoEditor control={photos} type={fields.type} subtype={fields.subtype} season={startSeason ?? fields.seasons[0] ?? "spring"} sample={item && !item.frontPhoto ? { ...item, ...fields } : undefined} error={problem === "photo" ? "Add a photo of the front first." : undefined} />
+          <PhotoEditor control={photos} season={startSeason ?? fields.seasons[0] ?? "spring"} sample={item && !item.frontPhoto ? { ...item, ...fields } : undefined} error={problem === "photo" ? "Add a photo of the front first." : undefined} />
         </div>
 
         <div className="flex max-w-xl flex-col gap-6">

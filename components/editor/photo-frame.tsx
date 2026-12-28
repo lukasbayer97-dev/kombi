@@ -3,20 +3,13 @@
 /* eslint-disable @next/next/no-img-element -- photos are local object URLs */
 
 import { useRef } from "react";
-import { Plank } from "@/components/illustrations/plank";
-import { HungFrame, type GarmentKind } from "@/components/ui/product-rail-gallery";
-import type { ItemType, Subtype } from "@/lib/data/types";
-import { SHELF_VIEW } from "@/components/illustrations/shelf-art";
 import { CANVAS } from "@/lib/photo/frame";
 import type { Box } from "@/lib/photo/mask";
-import { hangs, ILLUSTRATIONS } from "@/lib/rail/to-rail-garment";
 
 const percent = (value: number, of: number) => `${(value / of) * 100}%`;
 
-/** A photo on its hanger or shelf, as it will look in the closet. Drag it or use the arrow keys to move it. */
-export function PhotoFrame({ type, subtype, url, box, name, onMove }: {
-  type: ItemType;
-  subtype: Subtype;
+/** A photo on its canvas, as it will look in the closet. Drag it or use the arrow keys to move it. */
+export function PhotoFrame({ url, box, name, onMove }: {
   url: string;
   box: Box;
   name: string;
@@ -43,19 +36,13 @@ export function PhotoFrame({ type, subtype, url, box, name, onMove }: {
     onMove(...move);
   }
 
-  const photo = (
-    <div ref={area} className="relative mx-auto h-full overflow-clip" style={{ aspectRatio: `${CANVAS.width} / ${CANVAS.height}` }}>
-      <img src={url} alt={name} draggable={false} className="pointer-events-none absolute max-w-none select-none" style={{ left: percent(box.x, CANVAS.width), top: percent(box.y, CANVAS.height), width: percent(box.width, CANVAS.width), height: percent(box.height, CANVAS.height) }} />
-    </div>
-  );
-
   return (
     <div
       role="application"
       tabIndex={0}
       aria-label="Position of the piece. Move it with the arrow keys."
-      style={{ aspectRatio: `${CANVAS.width} / ${hangs(type) ? CANVAS.height : SHELF_VIEW.height}` }}
-      className="relative mx-auto w-full max-w-72 cursor-grab touch-none select-none active:cursor-grabbing"
+      style={{ aspectRatio: `${CANVAS.width} / ${CANVAS.height}` }}
+      className="relative mx-auto w-full max-w-72 cursor-grab touch-none select-none overflow-clip rounded-lg border border-dashed active:cursor-grabbing"
       onKeyDown={nudge}
       onPointerDown={(event) => {
         event.currentTarget.setPointerCapture(event.pointerId);
@@ -64,16 +51,9 @@ export function PhotoFrame({ type, subtype, url, box, name, onMove }: {
       onPointerMove={drag}
       onPointerUp={() => { last.current = null; }}
       onPointerCancel={() => { last.current = null; }}
+      ref={area}
     >
-      {hangs(type) ? (
-        <HungFrame kind={ILLUSTRATIONS[subtype] as GarmentKind}>{photo}</HungFrame>
-      ) : (
-        <>
-          {/* The shelf shows the lower part of the canvas. */}
-          <div className="absolute inset-x-0 bottom-0" style={{ aspectRatio: `${CANVAS.width} / ${CANVAS.height}` }}>{photo}</div>
-          <div className="absolute inset-x-[-6%]" style={{ top: percent(SHELF_VIEW.ground - SHELF_VIEW.top, SHELF_VIEW.height) }}><Plank /></div>
-        </>
-      )}
+      <img src={url} alt={name} draggable={false} className="pointer-events-none absolute max-w-none select-none" style={{ left: percent(box.x, CANVAS.width), top: percent(box.y, CANVAS.height), width: percent(box.width, CANVAS.width), height: percent(box.height, CANVAS.height) }} />
     </div>
   );
 }

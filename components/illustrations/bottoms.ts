@@ -1,6 +1,6 @@
 /**
- * Trousers and shorts for the clothing rail, drawn on its 200 x 310 canvas.
- * The waistband sits at y = 50, where the clips of the hanger hold it.
+ * Trousers and shorts drawn on the 200 x 310 canvas.
+ * The waistband sits at y = 50, a little below the edge.
  */
 type Leg = { hem: number; out: number; inside: number; crotch: number };
 
@@ -54,15 +54,3 @@ function views(leg: Leg) {
 }
 
 export const BOTTOMS_ART = { trousers: views(TROUSERS), shorts: views(SHORTS) };
-
-export const BOTTOMS_SIDE = {
-  trousers: { hem: TROUSERS.hem, long: true, hood: false, width: 0.23 },
-  shorts: { hem: SHORTS.hem, long: false, hood: false, width: 0.25 },
-} as const;
-
-/** The piece seen from the side, as it rests on the rail. */
-export function bottomsSideBody(kind: keyof typeof BOTTOMS_SIDE) {
-  const { hem } = BOTTOMS_SIDE[kind];
-  const spread = kind === "shorts" ? 4 : 0;
-  return `M86,50 C92,52.5 108,52.5 114,50 C117,68 119.5,92 119,118 L${116 + spread},${hem} C109,${hem + 4} 93,${hem + 4} ${86 - spread},${hem} L82,118 C81.5,92 83,68 86,50 Z`;
-}

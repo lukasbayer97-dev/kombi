@@ -3,7 +3,7 @@
 @import "../styles/tokens.css";
 
 /* Kombi has one light theme. Dark styles need an explicit .dark class, so a
-   dark operating system does not change the rail's shadows. */
+   dark operating system does not change the shadows. */
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -224,7 +224,7 @@
 
 /* Between two pages of the closet the menus stay, and only this part changes. */
 [data-swap] {
-  animation: kombi-rise var(--motion-slow) var(--motion-ease);
+  animation: kombi-rise var(--motion-slow) var(--motion-ease) var(--rise-wait, 0s) backwards;
   transition: opacity var(--motion-fast) cubic-bezier(0.4, 0, 0.6, 1);
 }
 [data-leaving] [data-swap] {
@@ -237,7 +237,7 @@
   }
 }
 
-/* Clothes on the rack or the shelf stand on pure white. */
+/* A whole outfit stands on pure white. */
 body:has([data-white]) {
   --background: var(--white);
 }
@@ -253,6 +253,26 @@ body:has([data-wave="autumn"]) { background-color: var(--ground-autumn); }
 body:has([data-wave="winter"]) { background-color: var(--ground-winter); }
 body:has([data-wave="outfits"]) { background-color: var(--ground-outfits); }
 body:has([data-wave="closet"]) { background-color: var(--ground-closet); }
+body:has([data-wave="spring-top"]) { background-color: var(--ground-spring-top); }
+body:has([data-wave="spring-bottom"]) { background-color: var(--ground-spring-bottom); }
+body:has([data-wave="spring-outerwear"]) { background-color: var(--ground-spring-outerwear); }
+body:has([data-wave="spring-shoes"]) { background-color: var(--ground-spring-shoes); }
+body:has([data-wave="spring-accessory"]) { background-color: var(--ground-spring-accessory); }
+body:has([data-wave="summer-top"]) { background-color: var(--ground-summer-top); }
+body:has([data-wave="summer-bottom"]) { background-color: var(--ground-summer-bottom); }
+body:has([data-wave="summer-outerwear"]) { background-color: var(--ground-summer-outerwear); }
+body:has([data-wave="summer-shoes"]) { background-color: var(--ground-summer-shoes); }
+body:has([data-wave="summer-accessory"]) { background-color: var(--ground-summer-accessory); }
+body:has([data-wave="autumn-top"]) { background-color: var(--ground-autumn-top); }
+body:has([data-wave="autumn-bottom"]) { background-color: var(--ground-autumn-bottom); }
+body:has([data-wave="autumn-outerwear"]) { background-color: var(--ground-autumn-outerwear); }
+body:has([data-wave="autumn-shoes"]) { background-color: var(--ground-autumn-shoes); }
+body:has([data-wave="autumn-accessory"]) { background-color: var(--ground-autumn-accessory); }
+body:has([data-wave="winter-top"]) { background-color: var(--ground-winter-top); }
+body:has([data-wave="winter-bottom"]) { background-color: var(--ground-winter-bottom); }
+body:has([data-wave="winter-outerwear"]) { background-color: var(--ground-winter-outerwear); }
+body:has([data-wave="winter-shoes"]) { background-color: var(--ground-winter-shoes); }
+body:has([data-wave="winter-accessory"]) { background-color: var(--ground-winter-accessory); }
 [data-plain-sky] body {
   transition: background-color var(--motion-slow) var(--motion-ease);
 }
@@ -261,4 +281,43 @@ body:has([data-wave="closet"]) { background-color: var(--ground-closet); }
   [data-plain-sky] body {
     transition: none;
   }
+}
+
+/* One square of the clothes grid. Pointing at it sends the colors of the season up behind the piece, until the
+   square has a color of its own. Its colors come from the piece, see clothes-grid.tsx. */
+.kombi-cell {
+  box-shadow: 0 0 0 0.5px color-mix(in oklab, var(--foreground) 16%, var(--background));
+}
+.kombi-cell-wave {
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 320%;
+  background: var(--cell-wave);
+  transition: transform 1s var(--motion-ease-wave);
+}
+.kombi-cell-picture {
+  transition: scale 0.9s var(--motion-ease);
+}
+.kombi-cell-text,
+.kombi-cell-quiet {
+  transition: color var(--motion-base) 0.15s;
+}
+.kombi-cell-quiet {
+  color: var(--muted-foreground);
+}
+.kombi-cell[data-hot] .kombi-cell-wave { transform: translateY(-100%); transition-duration: 1.5s; }
+.kombi-cell[data-hot] .kombi-cell-picture { scale: 1.05; }
+.kombi-cell[data-hot] .kombi-cell-text { color: var(--cell-text); }
+.kombi-cell[data-hot] .kombi-cell-quiet { color: var(--cell-quiet); }
+@media (hover: hover) {
+  [data-grid]:not([data-moving]) .kombi-cell:hover .kombi-cell-wave { transform: translateY(-100%); transition-duration: 1.5s; }
+  [data-grid]:not([data-moving]) .kombi-cell:hover .kombi-cell-picture { scale: 1.05; }
+  [data-grid]:not([data-moving]) .kombi-cell:hover .kombi-cell-text { color: var(--cell-text); }
+  [data-grid]:not([data-moving]) .kombi-cell:hover .kombi-cell-quiet { color: var(--cell-quiet); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kombi-cell-wave,
+  .kombi-cell-picture,
+  .kombi-cell-text,
+  .kombi-cell-quiet { transition: none; }
 }
