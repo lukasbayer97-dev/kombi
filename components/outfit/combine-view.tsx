@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ClosetError, MessageScreen } from "@/components/closet/screens";
 import { ClothesGrid, type Note } from "@/components/closet/clothes-grid";
+import { BackLink } from "@/components/navigation/back-link";
 import { useNavigate, useOwnGround } from "@/components/navigation/page-transition";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { closet, type Item, type ItemType, type Outfit, type Season } from "@/lib/data";
@@ -14,6 +15,7 @@ import { DURATION, EASE, EASE_AWAY } from "@/lib/motion";
 import { readOutfit, readShown, sameOutfit, WEAR_ORDER, withPiece } from "@/lib/outfit-state";
 import { PIECE_NAMES, routes, SEASON_NAMES, TYPE_NAMES } from "@/lib/routes";
 import { typeGround } from "@/lib/skies";
+import { labelOf } from "@/lib/sizes";
 import { cn } from "@/lib/utils";
 import { PiecePicture } from "./piece-picture";
 
@@ -35,7 +37,8 @@ function Combine({ season, all, outfit }: { season: Season; all: Item[]; outfit:
   const params = useSearchParams();
   const shown = readShown(outfit, params.get("show"));
   const outfits = useOutfits();
-  const editing = outfits.status === "ready" ? outfits.data.find(({ id }) => id === params.get("edit")) : undefined;
+  const from = params.get("edit");
+  const editing = outfits.status === "ready" ? outfits.data.find(({ id }) => id === from) : undefined;
   const status = useRef<HTMLHeadingElement>(null);
   const moveFocus = useRef(false);
   const [announcement, setAnnouncement] = useState("");
@@ -54,7 +57,7 @@ function Combine({ season, all, outfit }: { season: Season; all: Item[]; outfit:
   function go(next: Item[], show: ItemType | "outfit" | undefined, message = "", focus = true) {
     moveFocus.current = focus;
     setAnnouncement(message);
-    window.history.pushState(null, "", routes.combine(season, next.map(({ id }) => id), show, params.get("edit") ?? undefined));
+    window.history.pushState(null, "", routes.combine(season, next.map(({ id }) => id), show, from ?? undefined));
     if (focus) window.scrollTo({ top: 0 });
   }
 
@@ -65,7 +68,8 @@ function Combine({ season, all, outfit }: { season: Season; all: Item[]; outfit:
   useOwnGround(shown === "outfit" ? undefined : typeGround(season, shown));
 
   return (
-    <div data-white={whole || undefined} className={cn("flex flex-1 flex-col pt-2", whole && "pb-6")}>
+    <div data-white={whole || undefined} className={cn("flex flex-1 flex-col", whole && "pb-6")}>
+      <div className="px-gutter"><BackLink {...(from ? { href: routes.outfit(from), label: "Outfits" } : { href: routes.season(season), label: SEASON_NAMES[season] })} /></div>
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-gutter">
         <h1 tabIndex={-1} className="text-title font-medium">{SEASON_NAMES[season]} outfit</h1>
         <div className="flex gap-2 sm:gap-3">
@@ -145,7 +149,7 @@ function Arriving({ item, place }: { item: Item; place: number }) {
 function Choices({ season, all, outfit, type, swapping, onChoose }: { season: Season; all: Item[]; outfit: Item[]; type: ItemType; swapping: boolean; onChoose: (item: Item) => void }) {
   const { list, matches } = useMemo(() => suggest(all, outfit, season, type), [all, outfit, season, type]);
   const items = useMemo(() => list.map(({ item }) => item), [list]);
-  const notes = useMemo(() => new Map<string, Note>(list.map(({ item, reason, score }, i) => [item.id, { corner: matches && i === 0 ? "Best match" : `${score}%`, line: reason, details: [reason, `${score}% match`] }])), [list, matches]);
+  const notes = useMemo(() => new Map<string, Note>(list.map(({ item, reason, score }, i) => [item.id, { corner: matches && i === 0 ? "Best match" : `${score}%`, line: reason, details: [reason, `${score}% match`, labelOf(item)].filter((line) => line !== undefined) }])), [list, matches]);
   const names = TYPE_NAMES[type].toLowerCase();
 
   if (items.length === 0) {

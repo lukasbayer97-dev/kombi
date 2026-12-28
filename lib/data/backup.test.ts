@@ -6,7 +6,7 @@ import { createDexieRepository } from "./dexie-repository";
 import type { Item } from "./types";
 
 const photo = (text: string) => new Blob([text], { type: "image/webp" });
-const item: Item = { id: "a", name: "Shirt", createdAt: 5, type: "top", subtype: "shirt", color: "#aabbcc", secondaryColor: "#112233", pattern: "striped", formality: 3, warmth: 2, seasons: ["spring", "winter"], frontPhoto: photo("front"), sidePhoto: photo("side") };
+const item: Item = { id: "a", name: "Shirt", createdAt: 5, type: "top", subtype: "shirt", color: "#aabbcc", secondaryColor: "#112233", pattern: "striped", formality: 3, warmth: 2, seasons: ["spring", "winter"], brand: "Arket", size: "EU 40", frontPhoto: photo("front"), sidePhoto: photo("side") };
 const outfit = { id: "o", itemIds: ["a", "gone"], season: "winter" as const, createdAt: 6 };
 const file = (closet: unknown) => new Blob([zipSync({ "closet.json": strToU8(JSON.stringify(closet)) }) as Uint8Array<ArrayBuffer>]);
 
@@ -26,7 +26,7 @@ describe("closet file", () => {
     await expect(unpackCloset(file({ items: [] }))).rejects.toThrow("not a Kombi closet file");
     await expect(unpackCloset(file({ app: "kombi", format: 99, items: [], outfits: [] }))).rejects.toThrow("newer version");
     const good = { ...item, frontPhoto: undefined, sidePhoto: undefined };
-    for (const bad of [{ color: "red" }, { formality: 9 }, { type: "hat" }, { subtype: "boots" }, { seasons: [] }, { name: "" }, { photos: { frontPhoto: { file: "missing", type: "image/png" } } }, { photos: { frontPhoto: { file: "closet.json", type: "text/html" } } }]) {
+    for (const bad of [{ color: "red" }, { formality: 9 }, { type: "hat" }, { subtype: "boots" }, { seasons: [] }, { name: "" }, { size: 40 }, { brand: "" }, { photos: { frontPhoto: { file: "missing", type: "image/png" } } }, { photos: { frontPhoto: { file: "closet.json", type: "text/html" } } }]) {
       await expect(unpackCloset(file({ app: "kombi", format: 1, items: [{ ...good, ...bad }], outfits: [] }))).rejects.toThrow("damaged");
     }
   });

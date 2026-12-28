@@ -11,8 +11,10 @@ const YEAR = SEASONS.flatMap((season) => SKIES[season].colors.map(({ hex }) => h
 /** The same skies, thinned with a lot of water. */
 const PALE = "linear-gradient(in oklab 100deg, #d3cdf8, #c9e0fc 30%, #fdf0c9 58%, #fdd3df 82%, #f9d9c4)";
 const WAVE_SECONDS = 3.6;
-/** When the last color has left the word. */
-const HOLD = 2150;
+/** The pale word stands alone for a moment before the colors come. */
+const DELAY = 400;
+/** When the last color has left the word, and a breath more. */
+const HOLD = DELAY + 2150 + 350;
 const KEY = "kombi-opened";
 
 /**
@@ -63,7 +65,7 @@ export function Splash() {
         <div ref={cover} className="absolute inset-0 bg-background" />
         <span ref={word} className="relative block whitespace-nowrap text-splash font-medium">
           <span className="absolute left-0 top-0 inline-block bg-clip-text text-transparent" style={{ backgroundImage: PALE }}>Kombi</span>
-          <WaveText base="transparent" className="relative" colors={YEAR} bands={YEAR.length} bandWidth={4.5} duration={WAVE_SECONDS}>Kombi</WaveText>
+          <WaveText base="transparent" className="relative" colors={YEAR} bands={YEAR.length} bandWidth={4.5} duration={WAVE_SECONDS} delay={DELAY}>Kombi</WaveText>
         </span>
       </div>
     </>

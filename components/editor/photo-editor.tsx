@@ -62,7 +62,7 @@ export function PhotoEditor({ control, season, sample, error }: {
         ) : (
           <div className="relative mx-auto aspect-[200/310] w-full max-w-72">
             {photo.status === "working" ? <Working photo={photo} season={season} /> : (
-              <button type="button" onClick={() => input.current?.click()} className="group absolute inset-0 grid place-items-center rounded-lg border border-dashed border-input p-6 text-center transition-colors duration-(--motion-fast) hover:border-foreground">
+              <button type="button" onClick={() => input.current?.click()} className="group absolute inset-0 grid place-items-center rounded-lg bg-foreground/4 p-6 text-center transition-colors duration-(--motion-fast) hover:bg-foreground/8">
                 {sample && view === "front" && <span className="absolute inset-x-[20%] top-[8%]"><PiecePicture item={sample} /></span>}
                 <span className={cn("relative", sample && view === "front" && "self-end")}>
                   <span className="inline-flex items-center gap-2 text-body font-medium"><Icon name="photo" />{view === "front" ? "Add a photo" : `Add the ${view}`}</span>
@@ -80,7 +80,7 @@ export function PhotoEditor({ control, season, sample, error }: {
         <div className="mx-auto max-w-72">
           {photo.note && <p role="status" className="text-caption">{photo.note}</p>}
           <label htmlFor={sizeId} className="flex min-h-touch items-center gap-4 text-caption text-muted-foreground">
-            Size
+            Zoom
             <input id={sizeId} type="range" min={0.5} max={1.5} step={0.01} value={scale} onChange={(event) => control.setScale(Number(event.target.value))} className="kombi-range w-full" />
           </label>
           <p className="text-caption text-muted-foreground">Drag the piece until it sits right.</p>

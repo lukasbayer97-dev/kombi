@@ -1,11 +1,13 @@
 "use client";
 
 import { useMemo } from "react";
+import { BackLink } from "@/components/navigation/back-link";
 import { NavLink } from "@/components/navigation/nav-link";
 import { ITEM_TYPES, SEASONS, type Item, type ItemType, type Season } from "@/lib/data/types";
 import { useItems } from "@/lib/data/use-closet";
 import { routes, SEASON_NAMES, TYPE_NAMES } from "@/lib/routes";
 import { ButtonLink } from "@/components/ui/button";
+import { labelOf } from "@/lib/sizes";
 import { cn } from "@/lib/utils";
 import { SUBTYPE_NAMES } from "@/lib/photo/defaults";
 import { ClothesGrid, type Note } from "./clothes-grid";
@@ -15,12 +17,13 @@ export function ClosetView({ season, type }: { season: Season; type: ItemType })
   const items = useItems();
   const data = items.status === "ready" ? items.data : null;
   const matching = useMemo(() => data?.filter((item) => item.type === type && item.seasons.includes(season)) ?? [], [data, season, type]);
-  const notes = useMemo(() => new Map<string, Note>(matching.map((item) => [item.id, { corner: SUBTYPE_NAMES[item.subtype], details: [seasonsOf(item)] }])), [matching]);
+  const notes = useMemo(() => new Map<string, Note>(matching.map((item) => [item.id, { corner: SUBTYPE_NAMES[item.subtype], details: [labelOf(item), seasonsOf(item)].filter((line) => line !== undefined) }])), [matching]);
   const name = `${SEASON_NAMES[season]} ${TYPE_NAMES[type].toLowerCase()}`;
 
   return (
-    <div className="flex flex-1 flex-col pt-2 md:h-[calc(100svh-4.25rem)] md:flex-none">
+    <div className="flex flex-1 flex-col md:h-[calc(100svh-4.25rem)] md:flex-none">
       <div className="px-gutter">
+        <BackLink href={routes.season(season)} label={SEASON_NAMES[season]} />
         <div className="flex flex-wrap items-center justify-between gap-x-4">
           <h1 tabIndex={-1} className="flex items-baseline gap-3 text-title font-medium">{name}{matching.length > 0 && <span className="text-body font-normal tracking-normal text-muted-foreground tabular-nums"><span className="sr-only">, </span>{matching.length}<span className="sr-only"> pieces</span></span>}</h1>
           <ButtonLink href={routes.add(season, type)} variant={items.status === "ready" && matching.length === 0 ? "primary" : "secondary"} icon="plus" compact>Add clothes</ButtonLink>

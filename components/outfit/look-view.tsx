@@ -58,7 +58,7 @@ export function LookView({ label, name, pieces, from, hot, onHot, onPin, onClose
     <div role="group" aria-label={`${label}: ${name}`} className="absolute inset-0 z-40" onClick={(event) => { if (!(event.target as Element).closest("button")) leave(); }}>
       <div className={cn("absolute inset-x-0 top-0 z-10 flex items-start justify-between px-5 pt-1 transition-opacity duration-(--motion-base) md:px-8 md:pt-3", leaving && "opacity-0")}>
         <p className="animate-in fade-in [animation-duration:var(--motion-slow)] motion-reduce:animate-none"><span className="block text-caption tabular-nums">{label}</span><span className="block text-body">{name}</span></p>
-        <button ref={close} type="button" onClick={leave} aria-label="Close" className="group grid size-12 place-items-center rounded-full border border-foreground/25 bg-background/60 backdrop-blur-sm transition-colors duration-(--motion-fast) hover:border-foreground">
+        <button ref={close} type="button" onClick={leave} aria-label="Close" className="group grid size-12 place-items-center rounded-full bg-foreground/8 backdrop-blur-sm transition-colors duration-(--motion-fast) hover:bg-foreground/15">
           <svg viewBox="0 0 24 24" className="size-4 transition-transform duration-(--motion-slow) ease-kombi group-hover:rotate-90 motion-reduce:transition-none" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg>
         </button>
       </div>

@@ -1,11 +1,13 @@
 import { cn } from "@/lib/utils";
 import { ButtonLink } from "@/components/ui/button";
+import { BackLink } from "@/components/navigation/back-link";
 import { NavLink } from "@/components/navigation/nav-link";
 
 /** One decision per screen: a question above larger answers. */
-export function ChoiceScreen({ question, children }: { question: React.ReactNode; children: React.ReactNode }) {
+export function ChoiceScreen({ question, back, children }: { question: React.ReactNode; back: { href: string; label: string }; children: React.ReactNode }) {
   return (
-    <div className="flex flex-1 flex-col px-gutter pb-section pt-2 md:pt-6">
+    <div className="flex flex-1 flex-col px-gutter pb-section">
+      <BackLink {...back} />
       <h1 tabIndex={-1} className="text-title font-medium">{question}</h1>
       <ul data-dim className="flex flex-1 flex-col items-start justify-center py-6">{children}</ul>
     </div>

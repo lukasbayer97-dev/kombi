@@ -25,7 +25,8 @@ export const routes = {
   /** `show` is the type to choose now, or "outfit" for the whole outfit. Without it the next missing type comes up. `editing` is the saved outfit to change. */
   combine: (season: Season, itemIds: string[], show?: ItemType | "outfit", editing?: string) =>
     `/${season}/combine?items=${itemIds.map(encodeURIComponent).join(",")}${show ? `&show=${show === "outfit" ? show : TYPE_SLUGS[show]}` : ""}${editing ? `&edit=${encodeURIComponent(editing)}` : ""}`,
-  item: (id: string, season?: Season) => `/items/${encodeURIComponent(id)}${season ? `?season=${season}` : ""}`,
+  /** `outfit` is the saved outfit to return to afterwards. */
+  item: (id: string, season?: Season, outfit?: string) => `/items/${encodeURIComponent(id)}${season ? `?season=${season}` : ""}${season && outfit ? `&outfit=${encodeURIComponent(outfit)}` : ""}`,
   outfits: "/outfits",
   outfit: (id: string) => `/outfits/${encodeURIComponent(id)}`,
   manage: "/closet",
@@ -57,7 +58,8 @@ export const groundOf = (pathname: string): Ground | undefined => {
 /** While combining, the color follows the piece to choose next, which only the page knows. See useOwnGround. */
 export const hasOwnGround = (pathname: string) => pathname.endsWith("/combine");
 
-/** How far a page is from the start. Decides the direction of the transition. */
+/** How far a page is from the start. Decides the direction of the transition. Adding, editing and combining lie behind the clothes. */
 export function depthOf(pathname: string) {
+  if (/^\/(add|items)(\/|$)|\/combine$/.test(pathname)) return 3;
   return pathname.split("/").filter(Boolean).length;
 }

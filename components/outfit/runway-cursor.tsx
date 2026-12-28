@@ -51,7 +51,7 @@ export function RunwayCursor({ dragging }: { dragging: boolean }) {
     <span ref={point} aria-hidden="true" data-dragging={dragging || undefined} className="group/cursor pointer-events-none absolute left-0 top-0 z-[1700] size-0">
       <span
         className={cn(
-          "absolute -left-[42px] -top-[42px] grid size-[84px] scale-[0.3] place-items-center rounded-full border border-foreground/30 bg-background/40 text-caption opacity-0 backdrop-blur-[6px]",
+          "absolute -left-[42px] -top-[42px] grid size-[84px] scale-[0.3] place-items-center rounded-full bg-background/60 text-caption opacity-0 backdrop-blur-[6px]",
           "transition-[scale,opacity,background-color,color] duration-(--motion-slow) ease-kombi motion-reduce:transition-none",
           "group-data-on/cursor:scale-100 group-data-on/cursor:opacity-100",
           "group-data-on/cursor:group-data-[over=pick]/cursor:scale-[0.2] group-data-on/cursor:group-data-[over=pick]/cursor:bg-foreground",

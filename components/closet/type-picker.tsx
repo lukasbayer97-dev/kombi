@@ -10,7 +10,7 @@ export function TypePicker({ season }: { season: Season }) {
   const items = useItems();
 
   return (
-    <ChoiceScreen question={SEASON_NAMES[season]}>
+    <ChoiceScreen question={SEASON_NAMES[season]} back={{ href: routes.home, label: "Seasons" }}>
       {items.status === "error" && <li><ClosetError /></li>}
       {ITEM_TYPES.map((type, i) => {
         const count = items.status === "ready" ? items.data.filter((item) => item.type === type && item.seasons.includes(season)).length : null;

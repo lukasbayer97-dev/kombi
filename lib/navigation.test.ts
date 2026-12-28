@@ -28,5 +28,6 @@ describe("routes", () => {
 
   it("knows how deep a page is", () => {
     expect(["/", "/winter", "/winter/tops"].map(depthOf)).toEqual([0, 1, 2]);
+    expect(["/add", "/items/a", "/winter/combine"].map(depthOf)).toEqual([3, 3, 3]);
   });
 });

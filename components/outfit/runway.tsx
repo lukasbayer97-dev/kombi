@@ -310,7 +310,7 @@ function Fill({ shown, faint, timed }: { shown: boolean; faint: boolean; timed: 
 function IconButton({ label, pressed, disabled, onClick, children }: { label: string; pressed?: boolean; disabled?: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
     <button type="button" aria-label={label} aria-pressed={pressed} disabled={disabled} onClick={onClick} className="group relative grid size-11 shrink-0 place-items-center disabled:opacity-30">
-      <span aria-hidden="true" className="absolute inset-0.5 scale-50 rounded-full border border-current opacity-0 transition-[scale,opacity] duration-(--motion-slow) ease-kombi group-hover:scale-100 group-hover:opacity-25 group-disabled:hidden motion-reduce:transition-none" />
+      <span aria-hidden="true" className="absolute inset-0.5 scale-50 rounded-full bg-current opacity-0 transition-[scale,opacity] duration-(--motion-slow) ease-kombi group-hover:scale-100 group-hover:opacity-10 group-disabled:hidden motion-reduce:transition-none" />
       {children}
     </button>
   );

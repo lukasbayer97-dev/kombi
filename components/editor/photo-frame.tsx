@@ -42,7 +42,7 @@ export function PhotoFrame({ url, box, name, onMove }: {
       tabIndex={0}
       aria-label="Position of the piece. Move it with the arrow keys."
       style={{ aspectRatio: `${CANVAS.width} / ${CANVAS.height}` }}
-      className="relative mx-auto w-full max-w-72 cursor-grab touch-none select-none overflow-clip rounded-lg border border-dashed active:cursor-grabbing"
+      className="relative mx-auto w-full max-w-72 cursor-grab touch-none select-none overflow-clip rounded-lg bg-foreground/4 active:cursor-grabbing"
       onKeyDown={nudge}
       onPointerDown={(event) => {
         event.currentTarget.setPointerCapture(event.pointerId);

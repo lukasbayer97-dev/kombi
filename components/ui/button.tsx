@@ -12,12 +12,12 @@ type Look = { variant?: "primary" | "secondary" | "quiet"; icon?: IconName; /** 
 
 const VARIANTS = {
   primary: "bg-primary text-primary-foreground hover:opacity-85",
-  secondary: "border border-foreground/25 hover:border-foreground",
+  secondary: "bg-foreground/8 hover:bg-foreground/15",
   quiet: "text-muted-foreground hover:text-foreground",
 };
 
 const look = ({ variant = "primary", compact }: Look) => cn(
-  "inline-flex min-h-touch items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-[opacity,border-color,color,scale] duration-(--motion-fast) active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45 motion-reduce:transition-none",
+  "inline-flex min-h-touch items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-[opacity,background-color,color,scale] duration-(--motion-fast) active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45 motion-reduce:transition-none",
   compact ? "px-3.5 text-caption sm:px-5 sm:text-body" : "px-5 text-body",
   variant === "quiet" && "px-3",
   VARIANTS[variant],

@@ -33,6 +33,9 @@ export interface Item {
   color: string;
   secondaryColor?: string;
   pattern: Pattern;
+  brand?: string;
+  /** As on the label, for example "M", "EU 42" or "90 cm". See lib/sizes.ts. */
+  size?: string;
   /** 1 is sportswear, 5 is black tie. */
   formality: Level;
   /** 1 is barely there, 5 is deep winter. */

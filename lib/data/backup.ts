@@ -60,13 +60,16 @@ function check(valid: boolean): asserts valid {
 
 function readItem(raw: unknown, content: Record<string, Uint8Array>): Item {
   check(isRecord(raw));
-  const { id, name, createdAt, type, subtype, color, secondaryColor, pattern, formality, warmth, seasons, placeholder, photos } = raw;
+  const { id, name, createdAt, type, subtype, color, secondaryColor, pattern, formality, warmth, seasons, brand, size, placeholder, photos } = raw;
   check(isText(id) && isText(name) && isTime(createdAt) && isOneOf(ITEM_TYPES, type));
   check(isOneOf<Item["subtype"]>(SUBTYPES[type], subtype) && isColor(color) && (secondaryColor === undefined || isColor(secondaryColor)));
   check(isOneOf(PATTERNS, pattern) && isLevel(formality) && isLevel(warmth));
+  check((brand === undefined || isText(brand)) && (size === undefined || isText(size)));
   check(Array.isArray(seasons) && seasons.length > 0 && seasons.every((season) => isOneOf(SEASONS, season)));
   const item: Item = { id, name, createdAt, type, subtype, color, pattern, formality, warmth, seasons: SEASONS.filter((season) => seasons.includes(season)) };
   if (secondaryColor) item.secondaryColor = secondaryColor;
+  if (brand) item.brand = brand;
+  if (size) item.size = size;
   if (placeholder === true) item.placeholder = true;
   if (isRecord(photos)) {
     for (const key of PHOTOS) {

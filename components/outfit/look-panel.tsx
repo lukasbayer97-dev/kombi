@@ -60,7 +60,7 @@ export function LookPanel({ outfit, pieces, hot, reveal, onHot, onRemove }: {
               <span aria-hidden="true" className="absolute -right-1 top-0 grid size-5 place-items-center rounded-full bg-background/90 text-caption tabular-nums transition-colors duration-(--motion-fast) group-data-hot:bg-foreground group-data-hot:text-background">{i + 1}</span>
             </span>
             <span className="min-w-0">
-              <NavLink href={routes.item(piece.id, outfit.season)} className="inline-flex min-h-6 max-w-full items-center text-body underline decoration-transparent underline-offset-[6px] transition-colors duration-(--motion-fast) hover:decoration-foreground"><span className="line-clamp-2">{piece.name}</span></NavLink>
+              <NavLink href={routes.item(piece.id, outfit.season, outfit.id)} className="inline-flex min-h-6 max-w-full items-center text-body underline decoration-transparent underline-offset-[6px] transition-colors duration-(--motion-fast) hover:decoration-foreground"><span className="line-clamp-2">{piece.name}</span></NavLink>
               <span className="block text-caption text-muted-foreground">{SUBTYPE_NAMES[piece.subtype]}</span>
             </span>
             <TextLink href={routes.combine(outfit.season, ids, piece.type, outfit.id)} aria-label={`Swap ${piece.name}`} className="text-muted-foreground hover:text-foreground">Swap</TextLink>
