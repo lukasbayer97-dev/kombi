@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import type { Season } from "@/lib/data/types";
 import { WAVE } from "@/lib/motion";
-import { COLORS_PER_SKY, hexToLab, matchSheets, SKIES } from "@/lib/skies";
+import { COLORS_PER_SKY, hexToLab, matchSheets, SKIES, WAVES, type Ground } from "@/lib/skies";
 import { FRAGMENT, MAX_SHEETS, VERTEX } from "./shader";
 
 /** left, top, width, height · strength, soft edge, hour, fold · 5 colors with their height */
@@ -26,7 +26,7 @@ const DRIFT_INTERVAL = 1000 / 24;
 const TALLEST = 1800;
 
 const PAINTS = Object.fromEntries(Object.entries(SKIES).map(([season, { colors }]) => [season, colors.flatMap(({ hex, at }) => [...hexToLab(hex), at])])) as Record<Season, number[]>;
-const WAVES = Object.fromEntries(Object.entries(SKIES).map(([season, { wave }]) => [season, new Float32Array(wave.flatMap(hexToLab))])) as Record<Season, Float32Array>;
+const PAINTED = Object.fromEntries(Object.entries(WAVES).map(([ground, colors]) => [ground, new Float32Array(colors.flatMap(hexToLab))])) as Record<Ground, Float32Array>;
 
 /** Paints the skies behind every page, at the places marked with SkySpot. */
 export function Sky() {
@@ -43,10 +43,10 @@ export function Sky() {
     const sheets: Sheet[] = [];
     // A finger leaves no pointer behind that could point at something.
     const POINTED = matchMedia("(hover: hover)").matches ? ":hover, :focus-visible" : ":focus-visible";
-    const chosen = () => document.querySelector<HTMLElement>("[data-wave]")?.dataset.wave as Season | undefined;
+    const chosen = () => document.querySelector<HTMLElement>("[data-wave]")?.dataset.wave as Ground | undefined;
     const start = chosen();
     /** Runs by the clock, because the page and the header are timed to it. */
-    const wave = { colors: WAVES[start ?? "spring"], level: start ? 1 : 0, from: 0, to: start ? 1 : 0, since: 0 };
+    const wave = { ground: start, colors: Float32Array.from(PAINTED[start ?? "spring"]), level: start ? 1 : 0, from: 0, to: start ? 1 : 0, since: 0 };
     let frame = 0;
     let last = 0;
     let drawn = 0;
@@ -57,12 +57,20 @@ export function Sky() {
 
     /** Sends the wave up or lets it sink. True while it moves. */
     function roll(now: number) {
-      const season = chosen();
-      const to = season ? 1 : 0;
-      if (season) wave.colors = WAVES[season];
+      const ground = chosen();
+      const to = ground ? 1 : 0;
+      if (ground && ground !== wave.ground) {
+        // The page still has the old color, so the new wave can rise over it.
+        if (wave.level === 1) Object.assign(wave, { level: 0, to: 0 });
+        wave.ground = ground;
+        if (wave.level === 0) wave.colors.set(PAINTED[ground]);
+      }
+      // Changed halfway, the colors run into the new ones.
+      if (wave.ground) PAINTED[wave.ground].forEach((value, i) => { wave.colors[i]! += (value - wave.colors[i]!) * 0.12; });
       if (to !== wave.to) Object.assign(wave, { from: wave.level, to, since: now });
       if (wave.level === wave.to) return false;
       const t = calm.matches ? 1 : Math.min(1, (now - wave.since) / (WAVE.whole * 1000));
+      if (t === 1 && wave.ground) wave.colors.set(PAINTED[wave.ground]);
       wave.level = t === 1 ? to : wave.from + (to - wave.from) * t * t * (3 - 2 * t);
       return true;
     }

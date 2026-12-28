@@ -12,11 +12,13 @@
   --ink: #151413;
   --gray: #737270; /* 4.6:1 on paper, for secondary text */
   --gray-soft: #908f8b; /* 3.1:1, only for large or decorative text */
-  /* What a season page is filled with, the end of each wave in lib/skies.ts */
+  /* What these pages are filled with, the end of each wave in lib/skies.ts */
   --ground-spring: #ff9fbe;
   --ground-summer: #f6de62;
   --ground-autumn: #b32c16;
   --ground-winter: #0c1f5c;
+  --ground-outfits: #c9b8f6;
+  --ground-closet: #a5dab8;
   --hairline: color-mix(in oklab, var(--gray) 24%, var(--paper));
 
   /* shadcn variables */
@@ -64,12 +66,12 @@
   --motion-wave: 1500ms;
 }
 
-/* On a season's color, everything else follows from it and one text color. */
+/* On a page with its own color, everything else follows from it and one text color. */
 [data-ground] {
   --foreground: var(--ink);
   --muted-foreground: color-mix(in oklab, var(--foreground) 86%, var(--background));
   --soft-foreground: var(--muted-foreground);
-  --border: color-mix(in oklab, var(--foreground) 45%, var(--background));
+  --border: color-mix(in oklab, var(--foreground) 28%, var(--background));
   --ring: var(--foreground);
   color: var(--foreground);
 }
@@ -77,3 +79,5 @@
 [data-ground="summer"] { --background: var(--ground-summer); }
 [data-ground="autumn"] { --background: var(--ground-autumn); --foreground: var(--paper); }
 [data-ground="winter"] { --background: var(--ground-winter); --foreground: var(--paper); }
+[data-ground="outfits"] { --background: var(--ground-outfits); }
+[data-ground="closet"] { --background: var(--ground-closet); }

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { SEASONS, type Season } from "./data/types";
-import { COLORS_PER_SKY, hexToLab, matchSheets, SKIES } from "./skies";
+import { COLORS_PER_SKY, hexToLab, matchSheets, SKIES, WAVES, type Ground } from "./skies";
 
 const sheet = (season: Season, leaving = false) => ({ season, leaving });
 
@@ -24,13 +24,13 @@ describe("skies", () => {
       const [x, y, z] = [(l + 0.3963377774 * a + 0.2158037573 * b) ** 3, (l - 0.1055613458 * a - 0.0638541728 * b) ** 3, (l - 0.0894841775 * a - 1.291485548 * b) ** 3];
       return 0.2126 * (4.0767416621 * x - 3.3077115913 * y + 0.2309699292 * z) + 0.7152 * (-1.2684380046 * x + 2.6097574011 * y - 0.3413193965 * z) + 0.0722 * (-0.0041960863 * x - 0.7034186147 * y + 1.707614701 * z);
     };
-    for (const season of SEASONS) {
-      const ground = token(`ground-${season}`);
-      expect(SKIES[season].wave).toHaveLength(COLORS_PER_SKY);
-      expect(SKIES[season].wave.at(-1)).toBe(ground);
-      const text = token(tokens.includes(`--ground-${season}); --foreground: var(--paper)`) ? "paper" : "ink");
+    for (const name of Object.keys(WAVES) as Ground[]) {
+      const ground = token(`ground-${name}`);
+      expect(WAVES[name]).toHaveLength(COLORS_PER_SKY);
+      expect(WAVES[name].at(-1)).toBe(ground);
+      const text = token(tokens.includes(`--ground-${name}); --foreground: var(--paper)`) ? "paper" : "ink");
       const [low, high] = [light(ground), light(text, ground, 0.86)].sort((a, b) => a - b) as [number, number];
-      expect((high + 0.05) / (low + 0.05), season).toBeGreaterThan(4.5);
+      expect((high + 0.05) / (low + 0.05), name).toBeGreaterThan(4.5);
     }
   });
 

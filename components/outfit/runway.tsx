@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ConfirmDialog } from "@/components/form/confirm-dialog";
-import { SkySpot } from "@/components/sky/sky-spot";
 import { closet } from "@/lib/data";
 import type { Item, Outfit } from "@/lib/data/types";
 import { routes, SEASON_NAMES } from "@/lib/routes";
@@ -221,7 +220,6 @@ export function Runway({ looks, startId }: { looks: Look[]; startId?: string }) 
   return (
     <div className="relative flex min-h-[38rem] flex-1 flex-col md:grid md:h-[calc(100svh-4.25rem)] md:min-h-[30rem] md:flex-none md:grid-cols-[minmax(0,1fr)_20rem] md:grid-rows-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_23.75rem]">
       <div className="relative flex min-h-0 flex-1 flex-col pb-5 md:pb-0">
-        <SkySpot season={look.outfit.season} hour={zoomed ? 0.9 : 0.55} strength={0.45} soft={120} className="absolute -left-32 -right-32 bottom-6 top-0 md:bottom-16" />
         <h1 tabIndex={-1} className={cn("relative px-gutter pt-2 text-title font-medium transition-opacity duration-(--motion-base)", zoomed && "opacity-0")}>Outfits</h1>
         <p className="sr-only" aria-live="polite">{`Look ${index + 1} of ${count}: ${nameOf(look)}`}</p>
 

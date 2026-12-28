@@ -36,6 +36,21 @@ export const SKIES: Record<Season, Sky> = {
   },
 };
 
+/** What can fill a page with its color: a season, or one of the two places that belong to none. */
+export type Ground = Season | "outfits" | "closet";
+
+/** The waves that open these pages, from the soft crest to the color the page keeps. */
+export const WAVES: Record<Ground, readonly string[]> = {
+  spring: SKIES.spring.wave,
+  summer: SKIES.summer.wave,
+  autumn: SKIES.autumn.wave,
+  winter: SKIES.winter.wave,
+  // An evening out, ending in lilac.
+  outfits: ["#6674e2", "#98a6f6", "#f8d8e6", "#dcc4f7", "#c9b8f6"],
+  // Fresh leaves, ending in mint.
+  closet: ["#2c8f96", "#6cc4ba", "#f2f1cc", "#c6e5b8", "#a5dab8"],
+};
+
 export const COLORS_PER_SKY = 5;
 
 export function hexToLab(hex: string): Lab {

@@ -1,4 +1,5 @@
 import { ITEM_TYPES, SEASONS, type ItemType, type Season } from "./data/types";
+import type { Ground } from "./skies";
 
 export const SEASON_NAMES: Record<Season, string> = { spring: "Spring", summer: "Summer", autumn: "Autumn", winter: "Winter" };
 export const TYPE_NAMES: Record<ItemType, string> = { top: "Tops", bottom: "Bottoms", outerwear: "Outerwear", shoes: "Shoes", accessory: "Accessories" };
@@ -40,8 +41,11 @@ export const frameOf = (pathname: string) => {
   return season && type && rest.length === 0 && parseSeason(season) && parseType(type) ? "closet" : pathname;
 };
 
-/** The season whose color fills the page: only where a season has just been chosen. */
-export const groundOf = (pathname: string) => parseSeason(pathname.replaceAll("/", ""));
+/** Whose color fills the page: a season where it has just been chosen, the outfits or the closet itself. */
+export const groundOf = (pathname: string): Ground | undefined => {
+  const page = pageOf(pathname);
+  return page === routes.outfits ? "outfits" : page === routes.manage ? "closet" : parseSeason(page.replaceAll("/", ""));
+};
 
 /** How far a page is from the start. Decides the direction of the transition. */
 export function depthOf(pathname: string) {
