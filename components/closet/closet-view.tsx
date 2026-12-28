@@ -5,9 +5,10 @@ import { NavLink } from "@/components/navigation/nav-link";
 import { ITEM_TYPES, SEASONS, type ItemType, type Season } from "@/lib/data/types";
 import { useItems } from "@/lib/data/use-closet";
 import { routes, SEASON_NAMES, TYPE_NAMES } from "@/lib/routes";
+import { ButtonLink } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Pieces } from "./pieces";
-import { ClosetError, TextLink } from "./screens";
+import { ClosetError } from "./screens";
 
 export function ClosetView({ season, type }: { season: Season; type: ItemType }) {
   const items = useItems();
@@ -18,7 +19,10 @@ export function ClosetView({ season, type }: { season: Season; type: ItemType })
   return (
     <div data-white className="flex flex-1 flex-col pb-6 pt-2">
       <div className="px-gutter">
-        <h1 tabIndex={-1} className="text-title font-medium">{name}</h1>
+        <div className="flex flex-wrap items-center justify-between gap-x-4">
+          <h1 tabIndex={-1} className="text-title font-medium">{name}</h1>
+          <ButtonLink href={routes.add(season, type)} variant={items.status === "ready" && matching.length === 0 ? "primary" : "secondary"} icon="plus" compact>Add clothes</ButtonLink>
+        </div>
         <Switcher label="Season" options={SEASONS.map((s) => ({ href: routes.closet(s, type), name: SEASON_NAMES[s], current: s === season }))} className="mt-3" />
         <Switcher label="Type" options={ITEM_TYPES.map((t) => ({ href: routes.closet(season, t), name: TYPE_NAMES[t], current: t === type }))} />
       </div>
@@ -29,7 +33,6 @@ export function ClosetView({ season, type }: { season: Season; type: ItemType })
         {items.status === "ready" && matching.length === 0 && (
           <div className="px-gutter">
             <p className="text-body text-muted-foreground">Nothing here for {SEASON_NAMES[season].toLowerCase()} yet.</p>
-            <TextLink href={routes.add(season, type)} className="mt-2">Add clothes</TextLink>
           </div>
         )}
         {matching.length > 0 && (
@@ -38,14 +41,14 @@ export function ClosetView({ season, type }: { season: Season; type: ItemType })
               all={matching}
               type={type}
               label={name}
+              hint="Choose one to combine"
               actions={({ id }) => (
                 <>
-                  <TextLink href={routes.combine(season, [id])}>Combine this</TextLink>
-                  <TextLink href={routes.item(id, season)} className="text-muted-foreground no-underline hover:text-foreground">Edit</TextLink>
+                  <ButtonLink href={routes.combine(season, [id])} icon="forward">Combine this</ButtonLink>
+                  <ButtonLink href={routes.item(id, season)} variant="secondary" icon="edit">Edit</ButtonLink>
                 </>
               )}
             />
-            <div className="flex justify-center"><TextLink href={routes.add(season, type)} className="text-muted-foreground no-underline hover:text-foreground">Add clothes</TextLink></div>
           </Suspense>
         )}
       </div>

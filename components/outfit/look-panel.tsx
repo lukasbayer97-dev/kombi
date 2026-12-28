@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { textActionClass, TextLink } from "@/components/closet/screens";
+import { TextLink } from "@/components/closet/screens";
 import { NavLink } from "@/components/navigation/nav-link";
+import { Button, ButtonLink } from "@/components/ui/button";
 import type { Item, Outfit } from "@/lib/data/types";
 import { SUBTYPE_NAMES } from "@/lib/photo/defaults";
 import { routes, SEASON_NAMES } from "@/lib/routes";
@@ -66,9 +67,9 @@ export function LookPanel({ outfit, pieces, hot, reveal, onHot, onRemove }: {
           </li>
         ))}
       </ul>
-      <div className="flex items-center gap-6 px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 md:flex-col md:items-stretch md:gap-1 md:px-8 md:pb-6 md:pt-5">
-        <NavLink href={routes.combine(outfit.season, ids, "outfit", outfit.id)} className="grid min-h-12 flex-1 place-items-center rounded-lg bg-primary px-6 text-body font-medium text-primary-foreground transition-opacity duration-(--motion-fast) hover:opacity-85 md:flex-none">Edit outfit</NavLink>
-        <button type="button" className={cn(textActionClass, "justify-center text-muted-foreground no-underline hover:text-foreground")} onClick={onRemove}>Remove</button>
+      <div className="flex items-center gap-3 px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 md:flex-col md:items-stretch md:gap-1 md:px-8 md:pb-6 md:pt-5">
+        <ButtonLink href={routes.combine(outfit.season, ids, "outfit", outfit.id)} icon="edit" className="min-h-12 flex-1 md:flex-none">Edit outfit</ButtonLink>
+        <Button variant="quiet" icon="trash" onClick={onRemove}>Remove</Button>
       </div>
     </section>
   );

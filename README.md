@@ -22,6 +22,10 @@ npm run dev
 - `lib/runway.ts`, `components/outfit`: the outfit builder and the outfit ring
 - `styles/tokens.css`: colors, type sizes, spacing and motion
 
+## Sample photos
+
+The sample clothes in `public/samples` are photos from [Unsplash](https://unsplash.com), cut out and in places retouched. They are free to use under the [Unsplash License](https://unsplash.com/license), not under the license of the code. [CREDITS.md](public/samples/CREDITS.md) names every photographer.
+
 ## License
 
 AGPL-3.0-only, because the background removal (`@imgly/background-removal`) is.

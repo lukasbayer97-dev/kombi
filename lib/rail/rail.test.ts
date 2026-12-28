@@ -17,6 +17,14 @@ describe("toRailGarment", () => {
     expect(toRailGarment(item(photos), url)).toMatchObject({ image: "blob:1", backImage: "blob:2", sideImage: "blob:3" });
   });
 
+  it("shows the photo of a sample until it becomes another piece", () => {
+    expect(toRailGarment(item(), url).image).toBe("/samples/white-tee.webp");
+    expect(toRailGarment(item({ name: "Mine", seasons: ["summer"] }), url).image).toBe("/samples/white-tee.webp");
+    expect(toRailGarment(item({ color: "#203040" }), url).image).toBeUndefined();
+    expect(toRailGarment(item({ id: "abc" }), url).image).toBeUndefined();
+    expect(toRailGarment(item({ frontPhoto: new Blob(["abc"]) }), url).image).toBe("blob:3");
+  });
+
   it("never adds a price tag", () => {
     expect(toRailGarment(item(), url).tag).toBeUndefined();
   });

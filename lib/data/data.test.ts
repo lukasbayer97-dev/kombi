@@ -1,7 +1,9 @@
 import "fake-indexeddb/auto";
+import Dexie from "dexie";
+import { existsSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createDexieRepository } from "./dexie-repository";
-import { PLACEHOLDER_ITEMS } from "./placeholders";
+import { PLACEHOLDER_ITEMS, samplePhoto } from "./placeholders";
 import type { ClosetRepository } from "./repository";
 import { ITEM_TYPES, SEASONS, SUBTYPES, type Item, type NewItem, type Outfit } from "./types";
 
@@ -35,6 +37,7 @@ describe("placeholder data", () => {
     for (const item of PLACEHOLDER_ITEMS) {
       expect(SUBTYPES[item.type] as readonly string[]).toContain(item.subtype);
       expect(item.color).toMatch(/^#[0-9a-f]{6}$/);
+      expect(existsSync(`public${samplePhoto({ ...item, createdAt: 0 })}`), item.name).toBe(true);
       expect(item.pattern === "solid" || item.secondaryColor !== undefined, item.name).toBe(true);
     }
   });
@@ -44,6 +47,27 @@ describe("closet repository", () => {
   it("adds the samples once, even when opened twice at the same time", async () => {
     await Promise.all([closet.prepare(), createDexieRepository(name).prepare()]);
     expect(await items()).toHaveLength(PLACEHOLDER_ITEMS.length);
+  });
+
+  it("renews old samples once, and leaves edited and removed ones alone", async () => {
+    const [first, second, third] = PLACEHOLDER_ITEMS.map(({ id }) => id) as [string, string, string];
+    // A closet from before the photos.
+    const old = new Dexie(name);
+    old.version(1).stores({ items: "id, createdAt", outfits: "id, createdAt", meta: "key" });
+    await old.table("meta").put({ key: "seeded", value: true });
+    await old.table("items").bulkPut([
+      { ...PLACEHOLDER_ITEMS[0], name: "Old name", createdAt: 7 },
+      { ...PLACEHOLDER_ITEMS[1], name: "Mine now", createdAt: 8, placeholder: undefined },
+    ]);
+    old.close();
+
+    await closet.prepare();
+    expect((await items()).map(({ id, name, createdAt }) => [id, name, createdAt])).toEqual([[first, "White T-shirt", 7], [second, "Mine now", 8]]);
+    await closet.removeItem(first);
+    await closet.prepare();
+    const left = (await items()).map(({ id }) => id);
+    expect(left).toEqual([second]);
+    expect(left).not.toContain(third);
   });
 
   it("clears the samples, keeps my pieces, and does not add samples again", async () => {

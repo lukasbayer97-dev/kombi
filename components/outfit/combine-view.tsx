@@ -1,14 +1,16 @@
 "use client";
 
+import { AnimatePresence, motion } from "framer-motion";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ClosetError, MessageScreen, textActionClass, TextLink } from "@/components/closet/screens";
+import { ClosetError, MessageScreen } from "@/components/closet/screens";
 import { Pieces, type Notes } from "@/components/closet/pieces";
 import { useNavigate } from "@/components/navigation/page-transition";
-import { SkySpot } from "@/components/sky/sky-spot";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { closet, type Item, type ItemType, type Outfit, type Season } from "@/lib/data";
 import { useItems, useOutfits } from "@/lib/data/use-closet";
 import { isComplete, shuffle, suggest } from "@/lib/engine";
+import { DURATION, EASE, EASE_AWAY } from "@/lib/motion";
 import { readOutfit, readShown, sameOutfit, WEAR_ORDER, withPiece } from "@/lib/outfit-state";
 import { PIECE_NAMES, routes, SEASON_NAMES, TYPE_NAMES } from "@/lib/routes";
 import { cn } from "@/lib/utils";
@@ -61,17 +63,16 @@ function Combine({ season, all, outfit }: { season: Season; all: Item[]; outfit:
 
   return (
     <div data-white className="flex flex-1 flex-col pb-6 pt-2">
-      <div className="flex flex-wrap items-center justify-between gap-x-8 px-gutter">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-gutter">
         <h1 tabIndex={-1} className="text-title font-medium">{SEASON_NAMES[season]} outfit</h1>
-        <div className="flex gap-6">
-          <button type="button" className={textActionClass} onClick={() => go(shuffle(all, outfit, season), "outfit", "New outfit", false)}>Shuffle</button>
-          <SaveButton editing={editing} season={season} ids={ids} complete={complete} onSaved={() => { if (!whole) go(outfit, "outfit", "", false); }} />
+        <div className="flex gap-2 sm:gap-3">
+          <Button variant="secondary" icon="shuffle" compact onClick={() => go(shuffle(all, outfit, season), "outfit", "New outfit", false)}>Shuffle</Button>
+          <SaveButton editing={editing} season={season} ids={ids} complete={complete} main={whole} onSaved={() => { if (!whole) go(outfit, "outfit", "", false); }} />
         </div>
       </div>
 
-      <ul aria-label="Your outfit" className={cn("relative mx-auto flex w-full justify-center px-gutter", whole ? "my-auto max-w-6xl flex-wrap gap-x-3 gap-y-4 py-6 sm:flex-nowrap sm:gap-6" : "mt-3 max-w-xl gap-2 sm:gap-5")}>
-        {whole && <li aria-hidden="true" className="absolute -inset-x-16 -inset-y-10 -z-10"><SkySpot season={season} hour={1} strength={0.45} soft={110} className="h-full" /></li>}
-        {WEAR_ORDER.map((type) => {
+      <ul key={String(whole)} aria-label="Your outfit" className={cn("relative mx-auto flex w-full justify-center px-gutter", whole ? "my-auto max-w-6xl flex-wrap gap-x-3 gap-y-4 py-6 sm:flex-nowrap sm:gap-6" : "mt-3 max-w-xl gap-2 sm:gap-5")}>
+        {WEAR_ORDER.map((type, i) => {
           const item = outfit.find((piece) => piece.type === type);
           const current = shown === type;
           if (whole && !item) return null;
@@ -84,7 +85,7 @@ function Combine({ season, all, outfit }: { season: Season; all: Item[]; outfit:
                 className="group block w-full text-caption"
                 onClick={() => go(outfit, type)}
               >
-                {item ? (
+                {item && whole ? <Arriving item={item} place={i} /> : item ? (
                   <span key={item.id} className="block animate-in fade-in zoom-in-95 [animation-duration:var(--motion-slow)] motion-reduce:animate-none"><PiecePicture item={item} /></span>
                 ) : (
                   <span aria-hidden="true" className="grid aspect-[200/310] w-full place-items-center text-muted-foreground transition-colors duration-(--motion-fast) group-hover:text-foreground">
@@ -102,19 +103,39 @@ function Combine({ season, all, outfit }: { season: Season; all: Item[]; outfit:
       </ul>
 
       {shown === "outfit" ? (
-        <h2 ref={status} tabIndex={-1} className="px-gutter pb-section text-center text-body text-muted-foreground outline-none">{complete ? "Choose a piece to swap or remove it." : "Something is still missing."}{!complete && <> <button type="button" className={textActionClass} onClick={() => go(outfit, undefined)}>Continue</button></>}</h2>
+        <div className="flex flex-col items-center gap-3 px-gutter pb-section"><h2 ref={status} tabIndex={-1} className="text-center text-body text-muted-foreground outline-none">{complete ? "Choose a piece to swap or remove it." : "Something is still missing."}</h2>{!complete && <Button icon="forward" onClick={() => go(outfit, undefined)}>Continue</Button>}</div>
       ) : (
         <>
-          <div className="mt-2 flex min-h-touch flex-wrap items-center justify-center gap-x-6 px-gutter text-center">
+          <div className="mt-2 flex min-h-touch flex-wrap items-center justify-center gap-x-3 px-gutter text-center">
             <h2 ref={status} tabIndex={-1} className="text-body text-muted-foreground outline-none">{worn ? worn.name : `Choose ${TYPE_NAMES[shown].toLowerCase()}`}</h2>
-            {worn && <button type="button" className={textActionClass} onClick={() => go(outfit.filter((piece) => piece !== worn), outfit.length > 1 ? shown : undefined, `${worn.name} removed`)}>Remove</button>}
-            {!worn && complete && <button type="button" className={textActionClass} onClick={() => go(outfit, "outfit")}>See outfit</button>}
+            {worn && <Button variant="quiet" icon="remove" onClick={() => go(outfit.filter((piece) => piece !== worn), outfit.length > 1 ? shown : undefined, `${worn.name} removed`)}>Remove</Button>}
+            {!worn && complete && <Button variant="secondary" icon="forward" onClick={() => go(outfit, "outfit")}>See outfit</Button>}
           </div>
           <Choices key={key} season={season} all={all} outfit={outfit} type={shown} swapping={worn !== undefined} onChoose={(item) => go(withPiece(outfit, item), undefined, `${item.name} added`)} />
         </>
       )}
       <p role="status" className="sr-only">{announcement}</p>
     </div>
+  );
+}
+
+/** When the piece changes, the old one lifts off and the next one settles, one place after the other. */
+function Arriving({ item, place }: { item: Item; place: number }) {
+  const wait = place * 0.07;
+  return (
+    <span className="grid">
+      <AnimatePresence>
+        <motion.span
+          key={item.id}
+          className="block [grid-area:1/1]"
+          initial={{ opacity: 0, y: 36, scale: 0.97 }}
+          animate={{ opacity: 1, y: 0, scale: 1, transition: { duration: DURATION.slow, ease: EASE, delay: wait + 0.14 } }}
+          exit={{ opacity: 0, y: -28, transition: { duration: DURATION.base * 0.7, ease: EASE_AWAY, delay: wait } }}
+        >
+          <PiecePicture item={item} />
+        </motion.span>
+      </AnimatePresence>
+    </span>
   );
 }
 
@@ -128,7 +149,7 @@ function Choices({ season, all, outfit, type, swapping, onChoose }: { season: Se
     return (
       <div className="flex flex-1 flex-col items-center justify-center px-gutter py-6 text-center">
         <p className="text-body text-muted-foreground">{swapping ? `No other ${names} for ${season}.` : `No ${names} for ${season} yet.`}</p>
-        <TextLink href={routes.add(season, type)}>Add clothes</TextLink>
+        <ButtonLink href={routes.add(season, type)} icon="plus" className="mt-4">Add clothes</ButtonLink>
       </div>
     );
   }
@@ -143,29 +164,28 @@ function Choices({ season, all, outfit, type, swapping, onChoose }: { season: Se
         notes={notes}
         maxHeight={290}
         actions={({ id }) => (
-          <button
-            type="button"
-            className={textActionClass}
+          <Button
+            icon={swapping ? "swap" : "plus"}
             onClick={() => {
               const item = items.find((piece) => piece.id === id);
               if (item) onChoose(item);
             }}
           >
             {swapping ? "Swap" : "Add to outfit"}
-          </button>
+          </Button>
         )}
       />
     </div>
   );
 }
 
-function SaveButton({ editing, season, ids, complete, onSaved }: { editing?: Outfit; season: Season; ids: string[]; complete: boolean; onSaved: () => void }) {
+function SaveButton({ editing, season, ids, complete, main, onSaved }: { /** The outfit is on show, so saving is the next step. */ main: boolean; editing?: Outfit; season: Season; ids: string[]; complete: boolean; onSaved: () => void }) {
   const outfits = useOutfits();
   const navigate = useNavigate();
   const [state, setState] = useState<"idle" | "saving" | "failed">("idle");
   const saved = outfits.status === "ready" && outfits.data.find((outfit) => outfit.season === season && sameOutfit(outfit.itemIds, ids));
 
-  if (saved) return <TextLink href={routes.outfit(saved.id)}><span role="status">Saved</span></TextLink>;
+  if (saved) return <ButtonLink href={routes.outfit(saved.id)} variant="secondary" icon="check" compact><span role="status">Saved</span></ButtonLink>;
   if (!complete) return null;
 
   async function save() {
@@ -185,5 +205,5 @@ function SaveButton({ editing, season, ids, complete, onSaved }: { editing?: Out
     }
   }
 
-  return <button type="button" className={cn(textActionClass, "font-medium")} onClick={save}>{state === "failed" ? "Not saved. Try again" : editing ? "Save changes" : "Save"}</button>;
+  return <Button variant={main ? "primary" : "secondary"} icon="check" compact onClick={save}>{state === "failed" ? "Not saved. Try again" : editing ? "Save changes" : "Save"}</Button>;
 }

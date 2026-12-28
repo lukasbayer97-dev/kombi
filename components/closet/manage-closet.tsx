@@ -2,11 +2,12 @@
 
 import { useRef, useState } from "react";
 import { ConfirmDialog } from "@/components/form/confirm-dialog";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { closet } from "@/lib/data";
 import { useItems } from "@/lib/data/use-closet";
 import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
-import { ClosetError, textActionClass, TextLink } from "./screens";
+import { ClosetError, textActionClass } from "./screens";
 
 const pieces = (count: number) => `${count} ${count === 1 ? "piece" : "pieces"}`;
 
@@ -74,16 +75,16 @@ export function ManageCloset() {
           <p className="mt-3 max-w-[44ch] text-body text-muted-foreground">
             {total === 0 ? "Your closet is empty." : samples > 0 ? `${pieces(total)}, ${samples === total ? "all of them samples" : `${samples} of them samples`}.` : `${pieces(total)}.`}
           </p>
-          <div className="mt-6 flex flex-wrap gap-x-8">
-            <TextLink href={routes.add()}>Add clothes</TextLink>
-            {samples > 0 && <button type="button" className={textActionClass} onClick={() => setAsking(true)}>Clear sample pieces</button>}
+          <div className="mt-6 flex flex-wrap gap-3">
+            <ButtonLink href={routes.add()} icon="plus">Add clothes</ButtonLink>
+            {samples > 0 && <Button variant="secondary" icon="remove" onClick={() => setAsking(true)}>Clear sample pieces</Button>}
           </div>
 
           <h2 className="mt-10 text-body font-medium">Backup</h2>
           <p className="mt-1 max-w-[44ch] text-body text-muted-foreground">Your closet is stored only in this browser. Export it to keep a copy or to open it on another device.</p>
-          <div className="mt-2 flex flex-wrap gap-x-8">
-            {total > 0 && <button type="button" disabled={busy} className={textActionClass} onClick={() => void exportCloset()}>Export</button>}
-            <button type="button" disabled={busy} className={textActionClass} onClick={() => file.current?.click()}>Import</button>
+          <div className="mt-4 flex flex-wrap gap-3">
+            {total > 0 && <Button variant="secondary" icon="download" disabled={busy} onClick={() => void exportCloset()}>Export</Button>}
+            <Button variant="secondary" icon="upload" disabled={busy} onClick={() => file.current?.click()}>Import</Button>
           </div>
           <input ref={file} type="file" tabIndex={-1} aria-hidden="true" className="sr-only" onChange={(event) => { const chosen = event.target.files?.[0]; event.target.value = ""; if (chosen) void importCloset(chosen); }} />
         </>

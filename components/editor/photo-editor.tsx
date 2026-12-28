@@ -1,7 +1,8 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import { textActionClass } from "@/components/closet/screens";
+import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icons";
 import { PiecePicture } from "@/components/outfit/piece-picture";
 import { SkySpot } from "@/components/sky/sky-spot";
 import type { Item, ItemType, Season, Subtype } from "@/lib/data/types";
@@ -68,7 +69,7 @@ export function PhotoEditor({ control, type, subtype, season, sample, error }: {
               <button type="button" onClick={() => input.current?.click()} className="group absolute inset-0 grid place-items-center rounded-lg border border-dashed border-input p-6 text-center transition-colors duration-(--motion-fast) hover:border-foreground">
                 {sample && view === "front" && <span className="absolute inset-x-[20%] top-[8%]"><PiecePicture item={sample} /></span>}
                 <span className={cn("relative", sample && view === "front" && "self-end")}>
-                  <span className="text-body underline decoration-border underline-offset-[6px] group-hover:decoration-foreground">{view === "front" ? "Add a photo" : `Add the ${view}`}</span>
+                  <span className="inline-flex items-center gap-2 text-body font-medium"><Icon name="photo" />{view === "front" ? "Add a photo" : `Add the ${view}`}</span>
                   <span className="mt-2 block text-caption text-muted-foreground">{over ? "Drop it here" : view === "front" ? "Use a plain background in a clearly different color" : "Optional"}</span>
                 </span>
               </button>
@@ -87,13 +88,13 @@ export function PhotoEditor({ control, type, subtype, season, sample, error }: {
             <input id={sizeId} type="range" min={0.5} max={1.5} step={0.01} value={scale} onChange={(event) => control.setScale(Number(event.target.value))} className="kombi-range w-full" />
           </label>
           <p className="text-caption text-muted-foreground">Drag the piece until it sits right.</p>
-          <div className="flex flex-wrap gap-x-6">
-            <button type="button" className={textActionClass} onClick={() => input.current?.click()}>Replace</button>
-            {view !== "front" && <button type="button" className={textActionClass} onClick={() => control.remove(view)}>Remove</button>}
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button variant="secondary" icon="photo" onClick={() => input.current?.click()}>Replace</Button>
+            {view !== "front" && <Button variant="quiet" icon="trash" onClick={() => control.remove(view)}>Remove</Button>}
             {photo.original && photo.original !== photo.picture && (
-              <button type="button" className={cn(textActionClass, "text-muted-foreground")} onClick={() => control.change(view, (state) => ({ ...state, useOriginal: !state.useOriginal }))}>
+              <Button variant="quiet" onClick={() => control.change(view, (state) => ({ ...state, useOriginal: !state.useOriginal }))}>
                 {photo.useOriginal ? "Remove background" : "Keep background"}
-              </button>
+              </Button>
             )}
           </div>
         </div>

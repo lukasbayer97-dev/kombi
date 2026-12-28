@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { textActionClass } from "@/components/closet/screens";
+import { Button } from "@/components/ui/button";
 import { Choice } from "@/components/form/choice";
 import { ConfirmDialog } from "@/components/form/confirm-dialog";
 import { useNavigate } from "@/components/navigation/page-transition";
@@ -10,7 +10,6 @@ import { colorName } from "@/lib/photo/color";
 import { SUBTYPE_DEFAULTS, SUBTYPE_NAMES } from "@/lib/photo/defaults";
 import { routes, SEASON_NAMES, TYPE_NAMES } from "@/lib/routes";
 import { seasonOf } from "@/lib/seasons";
-import { cn } from "@/lib/utils";
 import { PhotoEditor } from "./photo-editor";
 import { usePhotos } from "./use-photos";
 
@@ -172,10 +171,10 @@ export function ItemEditor({ item, startType = "top", startSeason }: { item?: It
           />
 
           <div>
-            <div className="flex flex-wrap gap-x-8">
-              <button type="submit" disabled={saving} className={cn(textActionClass, "font-medium")}>{saving ? "Saving…" : "Save"}</button>
-              {!item && <button type="button" disabled={saving} className={textActionClass} onClick={() => void save(true)}>Save and add another</button>}
-              {item && <button type="button" disabled={saving} className={cn(textActionClass, "text-muted-foreground")} onClick={() => setAsking(true)}>Delete</button>}
+            <div className="flex flex-wrap gap-3">
+              <Button type="submit" icon="check" disabled={saving}>{saving ? "Saving…" : "Save"}</Button>
+              {!item && <Button variant="secondary" icon="plus" disabled={saving} onClick={() => void save(true)}>Save and add another</Button>}
+              {item && <Button variant="quiet" icon="trash" disabled={saving} onClick={() => setAsking(true)}>Delete</Button>}
             </div>
             <p role="alert" className="min-h-6 text-body">
               {problem === "photo" && "Add a photo of the front first."}

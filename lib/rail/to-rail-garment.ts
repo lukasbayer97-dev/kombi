@@ -1,5 +1,6 @@
 import type { ShelfKind } from "@/components/illustrations/shelf-art";
 import type { GarmentKind, RailGarment } from "@/components/ui/product-rail-gallery";
+import { samplePhoto } from "@/lib/data/placeholders";
 import { SEASONS, type Item, type ItemType, type Subtype } from "@/lib/data/types";
 
 export const ILLUSTRATIONS = {
@@ -26,7 +27,7 @@ export function toRailGarment<Kind extends GarmentKind | ShelfKind>(item: Item, 
     color: item.color,
     pattern: item.pattern,
     patternColor: item.secondaryColor,
-    image: item.frontPhoto && photoUrl(item.frontPhoto),
+    image: item.frontPhoto ? photoUrl(item.frontPhoto) : samplePhoto(item),
     backImage: item.backPhoto && photoUrl(item.backPhoto),
     sideImage: item.sidePhoto && photoUrl(item.sidePhoto),
     details: [list.charAt(0).toUpperCase() + list.slice(1)],

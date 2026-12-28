@@ -3,6 +3,9 @@ import { PLACEHOLDER_ITEMS } from "./placeholders";
 import type { ClosetRepository } from "./repository";
 import type { Item, Outfit } from "./types";
 
+/** Raise this when the sample pieces change, so closets that still have them get the new ones. */
+const SAMPLES_VERSION = 2;
+
 type Meta = { key: string; value: unknown };
 
 class ClosetDatabase extends Dexie {
@@ -35,7 +38,16 @@ export function createDexieRepository(name = "kombi"): ClosetRepository {
     async prepare() {
       // One transaction, so two open tabs cannot both add the samples.
       await db.transaction("rw", db.items, db.meta, async () => {
-        if (await db.meta.get("seeded")) return;
+        if ((await db.meta.get("samples"))?.value === SAMPLES_VERSION) return;
+        await db.meta.put({ key: "samples", value: SAMPLES_VERSION });
+        if (await db.meta.get("seeded")) {
+          // Only samples nobody edited; edited and cleared ones stay as they are.
+          for (const sample of PLACEHOLDER_ITEMS) {
+            const old = await db.items.get(sample.id);
+            if (old?.placeholder) await db.items.put({ ...sample, createdAt: old.createdAt });
+          }
+          return;
+        }
         await db.meta.put({ key: "seeded", value: true });
         const now = Date.now();
         await db.items.bulkPut(PLACEHOLDER_ITEMS.map((item, i) => ({ ...item, createdAt: now + i })));

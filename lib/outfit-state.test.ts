@@ -11,13 +11,13 @@ describe("outfit in the address", () => {
   it("survives a round trip", () => {
     const url = new URL(routes.combine("autumn", [id("oxford"), id("olive-chinos")], "shoes"), "http://x");
     const outfit = readOutfit(closet, "autumn", url.searchParams.get("items"));
-    expect(outfit.map((item) => item.name)).toEqual(["Oxford shirt", "Olive chinos"]);
+    expect(outfit.map((item) => item.name)).toEqual(["Dotted denim shirt", "Black jeans"]);
     expect(readShown(outfit, url.searchParams.get("show"))).toBe("shoes");
   });
 
   it("ignores unknown pieces, other seasons and doubles", () => {
-    const param = ["gone", id("linen-shorts"), id("oxford"), id("flannel"), id("oxford")].join(",");
-    expect(readOutfit(closet, "winter", param).map((item) => item.name)).toEqual(["Oxford shirt"]);
+    const param = ["gone", id("linen-shorts"), id("oxford"), id("printed-tee"), id("oxford")].join(",");
+    expect(readOutfit(closet, "winter", param).map((item) => item.name)).toEqual(["Dotted denim shirt"]);
     expect(readOutfit(closet, "winter", null)).toEqual([]);
   });
 
@@ -31,7 +31,7 @@ describe("outfit in the address", () => {
 
 it("swaps in place, so the first piece stays the first", () => {
   const outfit = [get("oxford"), get("olive-chinos")];
-  expect(withPiece(outfit, get("flannel")).map((item) => item.name)).toEqual(["Checked flannel shirt", "Olive chinos"]);
+  expect(withPiece(outfit, get("flannel")).map((item) => item.name)).toEqual(["Black T-shirt", "Black jeans"]);
   expect(withPiece(outfit, get("leather-boots"))).toHaveLength(3);
 });
 

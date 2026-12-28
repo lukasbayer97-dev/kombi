@@ -59,7 +59,8 @@ function reasonFor(rules: Rule[], parts: Record<Rule, Part>, score: number, tooM
 function strongest(rules: Rule[], parts: Record<Rule, Part>) {
   const lift = (rule: Rule) => (parts[rule].good === null ? -Infinity : ENGINE.weights[rule] * (parts[rule].value - 0.7));
   const best = rules.reduce((a, b) => (lift(b) > lift(a) ? b : a));
-  return parts[best].good ?? weakest(rules, parts);
+  // Nothing stands out, so there is nothing to praise.
+  return lift(best) < 0 ? weakest(rules, parts) : (parts[best].good ?? weakest(rules, parts));
 }
 
 /** The rule that costs the most points. */

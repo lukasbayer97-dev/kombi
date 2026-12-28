@@ -21,36 +21,44 @@ function piece(
   return { id: `placeholder-${slug}`, name, type, subtype, color, formality, warmth, seasons, pattern: "solid", ...look, placeholder: true };
 }
 
-/** Sample closet in natural fabric colors, shown until real clothes are added. */
+/** Sample closet, shown until real clothes are added. The ids are older than the photos in public/samples, so some name another piece. */
 export const PLACEHOLDER_ITEMS: Omit<Item, "createdAt">[] = [
-  piece("white-tee", "White T-shirt", "top", "t-shirt", "#f1eee6", 2, 1, ALL),
-  piece("printed-tee", "Printed T-shirt", "top", "t-shirt", "#3a3b3d", 1, 1, WARM, { pattern: "printed", secondaryColor: "#e4dfd3" }),
-  piece("breton", "Breton long sleeve", "top", "long-sleeve", "#e9e4d8", 2, 2, NOT_WINTER, { pattern: "striped", secondaryColor: "#2c3a4f" }),
-  piece("oxford", "Oxford shirt", "top", "shirt", "#b9cad8", 3, 2, ALL),
-  piece("linen-shirt", "Linen shirt", "top", "shirt", "#d9cdb8", 3, 1, WARM),
-  piece("flannel", "Checked flannel shirt", "top", "shirt", "#7b4a3a", 2, 3, COOL, { pattern: "checked", secondaryColor: "#d8c7a8" }),
-  piece("oatmeal-knit", "Oatmeal wool knit", "top", "knit", "#cfc1a9", 3, 4, COOL),
-  piece("charcoal-knit", "Charcoal merino knit", "top", "knit", "#45464a", 4, 3, NOT_SUMMER),
-  piece("grey-hoodie", "Heather hoodie", "top", "hoodie", "#a3a4a3", 1, 3, NOT_SUMMER),
+  piece("white-tee", "White T-shirt", "top", "t-shirt", "#eeedeb", 2, 1, ALL),
+  piece("printed-tee", "Printed T-shirt", "top", "t-shirt", "#c8bcb5", 1, 1, WARM, { pattern: "printed", secondaryColor: "#2a47a8" }),
+  piece("breton", "Striped cotton blouse", "top", "long-sleeve", "#e4e3e6", 3, 2, NOT_WINTER, { pattern: "striped", secondaryColor: "#8f8c90" }),
+  piece("oxford", "Dotted denim shirt", "top", "shirt", "#4a657c", 3, 2, ALL, { pattern: "printed", secondaryColor: "#dfe6ec" }),
+  piece("linen-shirt", "Light blue T-shirt", "top", "t-shirt", "#9eb3c6", 2, 1, WARM),
+  piece("flannel", "Black T-shirt", "top", "t-shirt", "#141414", 2, 1, ALL),
+  piece("oatmeal-knit", "Lilac chunky knit", "top", "knit", "#b983b7", 2, 5, COOL),
+  piece("charcoal-knit", "Rust wool knit", "top", "knit", "#6e3424", 3, 4, NOT_SUMMER),
+  piece("grey-hoodie", "White sweatshirt", "top", "long-sleeve", "#e9e7e5", 1, 3, NOT_SUMMER),
 
-  piece("indigo-jeans", "Indigo jeans", "bottom", "jeans", "#34435a", 2, 3, ALL),
-  piece("stone-chinos", "Stone chinos", "bottom", "chinos", "#c4b594", 3, 2, NOT_WINTER),
-  piece("olive-chinos", "Olive chinos", "bottom", "chinos", "#5f6148", 3, 3, MILD),
-  piece("wool-trousers", "Grey wool trousers", "bottom", "trousers", "#6c6d70", 4, 4, COOL),
-  piece("linen-shorts", "Linen shorts", "bottom", "shorts", "#d6c8ad", 2, 1, ["summer"]),
-  piece("navy-shorts", "Navy cotton shorts", "bottom", "shorts", "#2f3b4f", 2, 1, WARM),
+  piece("indigo-jeans", "Light blue jeans", "bottom", "jeans", "#8398b0", 2, 2, ALL),
+  piece("stone-chinos", "Stone chinos", "bottom", "chinos", "#ac9a90", 3, 2, NOT_WINTER),
+  piece("olive-chinos", "Black jeans", "bottom", "jeans", "#211d20", 2, 3, NOT_SUMMER),
+  piece("wool-trousers", "Grey wool trousers", "bottom", "trousers", "#4a4c4f", 4, 4, COOL, { pattern: "checked", secondaryColor: "#8b8d90" }),
+  piece("linen-shorts", "Denim shorts", "bottom", "shorts", "#b7cada", 1, 1, ["summer"]),
+  piece("navy-shorts", "Black shorts", "bottom", "shorts", "#2e2627", 2, 1, WARM),
 
-  piece("linen-overshirt", "Linen overshirt", "outerwear", "overshirt", "#a59a7f", 3, 2, NOT_WINTER),
-  piece("denim-jacket", "Denim jacket", "outerwear", "jacket", "#5b7089", 2, 3, MILD),
-  piece("camel-coat", "Camel wool coat", "outerwear", "coat", "#b08c5f", 4, 5, COOL),
-  piece("navy-coat", "Navy wool coat", "outerwear", "coat", "#28313f", 4, 5, ["winter"]),
+  piece("linen-overshirt", "Rust bomber jacket", "outerwear", "jacket", "#b06850", 2, 2, NOT_WINTER),
+  piece("denim-jacket", "Dark denim jacket", "outerwear", "jacket", "#1f2c47", 2, 3, MILD),
+  piece("camel-coat", "Camel blazer", "outerwear", "jacket", "#a98a6b", 4, 3, NOT_SUMMER),
+  piece("navy-coat", "Olive parka", "outerwear", "coat", "#5a503e", 2, 5, COOL),
 
-  piece("white-sneakers", "White leather sneakers", "shoes", "sneakers", "#efede7", 2, 2, NOT_WINTER),
-  piece("suede-loafers", "Suede loafers", "shoes", "loafers", "#7a5a40", 4, 2, NOT_WINTER),
-  piece("leather-boots", "Brown leather boots", "shoes", "boots", "#4c3526", 3, 4, COOL),
+  piece("white-sneakers", "White leather sneakers", "shoes", "sneakers", "#dbdbdb", 2, 2, NOT_WINTER),
+  piece("suede-loafers", "Suede loafers", "shoes", "loafers", "#8a5a2c", 4, 2, NOT_WINTER),
+  piece("leather-boots", "Tan ankle boots", "shoes", "boots", "#8a5f3a", 3, 4, COOL),
 
-  piece("wool-scarf", "Checked wool scarf", "accessory", "scarf", "#8a8478", 3, 4, COOL, { pattern: "checked", secondaryColor: "#3f3b38" }),
-  piece("cotton-cap", "Navy cotton cap", "accessory", "cap", "#313c4d", 1, 1, WARM),
-  piece("leather-belt", "Leather belt", "accessory", "belt", "#5a3d2a", 3, 1, ALL),
-  piece("canvas-tote", "Canvas tote", "accessory", "bag", "#ded3bd", 2, 1, NOT_WINTER),
+  piece("wool-scarf", "Ribbed wool scarf", "accessory", "scarf", "#686d7e", 3, 4, COOL),
+  piece("cotton-cap", "Washed grey cap", "accessory", "cap", "#54535c", 1, 1, WARM),
+  piece("leather-belt", "Olive suede belt", "accessory", "belt", "#4b473b", 3, 1, ALL),
+  piece("canvas-tote", "Canvas tote", "accessory", "bag", "#c9c6c1", 2, 1, NOT_WINTER),
 ];
+
+const byId = new Map(PLACEHOLDER_ITEMS.map((item) => [item.id, item]));
+
+/** The photo of a sample. A sample that someone turned into another piece has none, because the photo would no longer fit. */
+export function samplePhoto({ id, subtype, color }: Item): string | undefined {
+  const sample = byId.get(id);
+  return sample && sample.subtype === subtype && sample.color === color ? `/samples/${id.replace("placeholder-", "")}.webp` : undefined;
+}
