@@ -4,8 +4,9 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ClosetError, MessageScreen, textActionClass, TextLink } from "@/components/closet/screens";
 import { Pieces, type Notes } from "@/components/closet/pieces";
+import { useNavigate } from "@/components/navigation/page-transition";
 import { SkySpot } from "@/components/sky/sky-spot";
-import { closet, type Item, type ItemType, type Season } from "@/lib/data";
+import { closet, type Item, type ItemType, type Outfit, type Season } from "@/lib/data";
 import { useItems, useOutfits } from "@/lib/data/use-closet";
 import { isComplete, shuffle, suggest } from "@/lib/engine";
 import { readOutfit, readShown, sameOutfit, WEAR_ORDER, withPiece } from "@/lib/outfit-state";
@@ -28,7 +29,10 @@ export function CombineView({ season }: { season: Season }) {
 }
 
 function Combine({ season, all, outfit }: { season: Season; all: Item[]; outfit: Item[] }) {
-  const shown = readShown(outfit, useSearchParams().get("show"));
+  const params = useSearchParams();
+  const shown = readShown(outfit, params.get("show"));
+  const outfits = useOutfits();
+  const editing = outfits.status === "ready" ? outfits.data.find(({ id }) => id === params.get("edit")) : undefined;
   const status = useRef<HTMLHeadingElement>(null);
   const moveFocus = useRef(false);
   const [announcement, setAnnouncement] = useState("");
@@ -47,7 +51,7 @@ function Combine({ season, all, outfit }: { season: Season; all: Item[]; outfit:
   function go(next: Item[], show: ItemType | "outfit" | undefined, message = "", focus = true) {
     moveFocus.current = focus;
     setAnnouncement(message);
-    window.history.pushState(null, "", routes.combine(season, next.map(({ id }) => id), show));
+    window.history.pushState(null, "", routes.combine(season, next.map(({ id }) => id), show, params.get("edit") ?? undefined));
     if (focus) window.scrollTo({ top: 0 });
   }
 
@@ -61,7 +65,7 @@ function Combine({ season, all, outfit }: { season: Season; all: Item[]; outfit:
         <h1 tabIndex={-1} className="text-title font-medium">{SEASON_NAMES[season]} outfit</h1>
         <div className="flex gap-6">
           <button type="button" className={textActionClass} onClick={() => go(shuffle(all, outfit, season), "outfit", "New outfit", false)}>Shuffle</button>
-          <SaveButton season={season} ids={ids} complete={complete} onSaved={() => { if (!whole) go(outfit, "outfit", "", false); }} />
+          <SaveButton editing={editing} season={season} ids={ids} complete={complete} onSaved={() => { if (!whole) go(outfit, "outfit", "", false); }} />
         </div>
       </div>
 
@@ -157,18 +161,23 @@ function Choices({ season, all, outfit, type, swapping, onChoose }: { season: Se
   );
 }
 
-function SaveButton({ season, ids, complete, onSaved }: { season: Season; ids: string[]; complete: boolean; onSaved: () => void }) {
+function SaveButton({ editing, season, ids, complete, onSaved }: { editing?: Outfit; season: Season; ids: string[]; complete: boolean; onSaved: () => void }) {
   const outfits = useOutfits();
+  const navigate = useNavigate();
   const [state, setState] = useState<"idle" | "saving" | "failed">("idle");
-  const saved = outfits.status === "ready" && outfits.data.some((outfit) => outfit.season === season && sameOutfit(outfit.itemIds, ids));
+  const saved = outfits.status === "ready" && outfits.data.find((outfit) => outfit.season === season && sameOutfit(outfit.itemIds, ids));
 
-  if (saved) return <TextLink href={routes.outfits}><span role="status">Saved</span></TextLink>;
+  if (saved) return <TextLink href={routes.outfit(saved.id)}><span role="status">Saved</span></TextLink>;
   if (!complete) return null;
 
   async function save() {
     if (state === "saving") return;
     setState("saving");
     try {
+      if (editing) {
+        await closet.updateOutfit(editing.id, ids);
+        return navigate(routes.outfit(editing.id));
+      }
       await closet.saveOutfit({ itemIds: ids, season });
       setState("idle");
       onSaved();
@@ -178,5 +187,5 @@ function SaveButton({ season, ids, complete, onSaved }: { season: Season; ids: s
     }
   }
 
-  return <button type="button" className={cn(textActionClass, "font-medium")} onClick={save}>{state === "failed" ? "Not saved. Try again" : "Save"}</button>;
+  return <button type="button" className={cn(textActionClass, "font-medium")} onClick={save}>{state === "failed" ? "Not saved. Try again" : editing ? "Save changes" : "Save"}</button>;
 }

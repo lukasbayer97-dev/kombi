@@ -86,3 +86,12 @@ describe("closet repository", () => {
     expect(seen).toEqual([0, 1]);
   });
 });
+
+describe("editing an outfit", () => {
+  it("changes its pieces and keeps its place", async () => {
+    const saved = await closet.saveOutfit({ itemIds: ["a", "b"], season: "autumn" });
+    await closet.updateOutfit(saved.id, ["a", "c"]);
+    expect(await outfits()).toEqual([{ ...saved, itemIds: ["a", "c"] }]);
+    await expect(closet.updateOutfit("gone", ["a"])).rejects.toThrow("no longer saved");
+  });
+});

@@ -121,6 +121,8 @@ export function Sky() {
 
     function tick(stamp: number) {
       frame = requestAnimationFrame(tick);
+      // The skies unroll when the opening makes room for them.
+      if (document.documentElement.dataset.splash === "on") return;
       const passed = last ? stamp - last : 16;
       last = stamp;
       const before = sheets.length;

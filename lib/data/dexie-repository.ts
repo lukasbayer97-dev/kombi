@@ -81,6 +81,12 @@ export function createDexieRepository(name = "kombi"): ClosetRepository {
       return outfit;
     },
 
+    async updateOutfit(id, itemIds) {
+      const found = await db.outfits.where("id").equals(id).count();
+      if (!found) throw new Error("This outfit is no longer saved.");
+      await db.outfits.update(id, { itemIds: [...itemIds] });
+    },
+
     async removeOutfit(id) {
       await db.outfits.delete(id);
     },

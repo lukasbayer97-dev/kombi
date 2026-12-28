@@ -35,6 +35,7 @@
 
   /* Type: a screen uses at most three of these. */
   --type-display: clamp(2.75rem, 1.1rem + 9vw, 6.5rem);
+  --type-splash: clamp(6rem, 27vw, 20rem); /* the opening only */
   --type-sheet: clamp(2rem, 0.9rem + 3.2vw, 4.25rem);
   --type-title: clamp(1.5rem, 1.3rem + 0.9vw, 2rem);
   --type-body: 1rem;

@@ -4,7 +4,7 @@ import { motion, MotionConfig, useReducedMotion } from "framer-motion";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, useTransition } from "react";
 import { DURATION, EASE } from "@/lib/motion";
-import { depthOf } from "@/lib/routes";
+import { depthOf, pageOf } from "@/lib/routes";
 
 const NavigateContext = createContext<(href: string) => void>(() => {});
 
@@ -16,7 +16,7 @@ export const useNavigate = () => useContext(NavigateContext);
  * you and the next one arrives. Going back reverses it.
  */
 export function PageTransition({ header, children }: { header: React.ReactNode; children: React.ReactNode }) {
-  const pathname = usePathname();
+  const pathname = pageOf(usePathname());
   const router = useRouter();
   const reduced = useReducedMotion();
   const [pending, startTransition] = useTransition();
@@ -37,10 +37,11 @@ export function PageTransition({ header, children }: { header: React.ReactNode; 
       startTransition(() => router.push(href));
       setTarget(null);
     };
-    if (reduced || new URL(href, location.href).pathname === location.pathname) return go();
-    setTarget(new URL(href, location.href).pathname);
+    const next = pageOf(new URL(href, location.href).pathname);
+    if (reduced || next === pageOf(location.pathname)) return go();
+    setTarget(next);
     timer.current = setTimeout(go, DURATION.fast * 1000);
-  }, [reduced, router]);
+  }, [reduced, router, startTransition, setTarget]);
 
   useEffect(() => {
     // Also stops a delayed click when the browser's back button came first.

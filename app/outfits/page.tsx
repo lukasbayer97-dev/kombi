@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { OutfitList } from "@/components/outfit/outfit-list";
+import { OutfitsView } from "@/components/outfit/outfits-view";
 
 export const metadata: Metadata = { title: "Outfits" };
 
 export default function OutfitsPage() {
-  return <OutfitList />;
+  return <OutfitsView />;
 }

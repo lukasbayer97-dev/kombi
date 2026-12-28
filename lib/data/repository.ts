@@ -23,6 +23,7 @@ export interface ClosetRepository {
   clearPlaceholders(): Promise<number>;
 
   saveOutfit(outfit: Pick<Outfit, "itemIds" | "season">): Promise<Outfit>;
+  updateOutfit(id: string, itemIds: string[]): Promise<void>;
   removeOutfit(id: string): Promise<void>;
 
   exportCloset(): Promise<ClosetData>;

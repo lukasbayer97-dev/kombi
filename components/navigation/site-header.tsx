@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { routes } from "@/lib/routes";
+import { pageOf, routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { NavLink } from "./nav-link";
 
@@ -11,10 +11,10 @@ export function SiteHeader() {
   const pathname = usePathname();
   return (
     <header className="flex items-center justify-between px-gutter py-3 text-caption">
-      <NavLink href={routes.home} aria-label="Kombi, choose a season" className="inline-flex min-h-touch items-center font-medium">Kombi</NavLink>
+      <NavLink href={routes.home} aria-label="Kombi, choose a season" className="inline-flex min-h-touch items-center font-medium"><span data-wordmark>Kombi</span></NavLink>
       <nav aria-label="Main" className="flex gap-6">
         {LINKS.map(({ href, label }) => {
-          const current = pathname === href;
+          const current = pageOf(pathname) === href;
           return (
             <NavLink key={href} href={href} aria-current={current ? "page" : undefined} className={cn("inline-flex min-h-touch items-center transition-colors duration-(--motion-fast) hover:text-foreground", current ? "text-foreground" : "text-muted-foreground")}>
               {label}

@@ -21,14 +21,18 @@ export const routes = {
   home: "/",
   season: (season: Season) => `/${season}`,
   closet: (season: Season, type: ItemType) => `/${season}/${TYPE_SLUGS[type]}`,
-  /** `show` is the type to choose now, or "outfit" for the whole outfit. Without it the next missing type comes up. */
-  combine: (season: Season, itemIds: string[], show?: ItemType | "outfit") =>
-    `/${season}/combine?items=${itemIds.map(encodeURIComponent).join(",")}${show ? `&show=${show === "outfit" ? show : TYPE_SLUGS[show]}` : ""}`,
+  /** `show` is the type to choose now, or "outfit" for the whole outfit. Without it the next missing type comes up. `editing` is the saved outfit to change. */
+  combine: (season: Season, itemIds: string[], show?: ItemType | "outfit", editing?: string) =>
+    `/${season}/combine?items=${itemIds.map(encodeURIComponent).join(",")}${show ? `&show=${show === "outfit" ? show : TYPE_SLUGS[show]}` : ""}${editing ? `&edit=${encodeURIComponent(editing)}` : ""}`,
   item: (id: string, season?: Season) => `/items/${encodeURIComponent(id)}${season ? `?season=${season}` : ""}`,
   outfits: "/outfits",
+  outfit: (id: string) => `/outfits/${encodeURIComponent(id)}`,
   manage: "/closet",
   add: (season?: Season, type?: ItemType) => (season && type ? `/add?season=${season}&type=${TYPE_SLUGS[type]}` : "/add"),
 };
+
+/** Pages with the same name stay in place when the address changes: turning the outfit ring is no new page. */
+export const pageOf = (pathname: string) => (pathname.startsWith("/outfits/") ? "/outfits" : pathname);
 
 /** How far a page is from the start. Decides the direction of the transition. */
 export function depthOf(pathname: string) {
