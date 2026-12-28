@@ -40,6 +40,9 @@ export const frameOf = (pathname: string) => {
   return season && type && rest.length === 0 && parseSeason(season) && parseType(type) ? "closet" : pathname;
 };
 
+/** The season whose color fills the page: only where a season has just been chosen. */
+export const groundOf = (pathname: string) => parseSeason(pathname.replaceAll("/", ""));
+
 /** How far a page is from the start. Decides the direction of the transition. */
 export function depthOf(pathname: string) {
   return pathname.split("/").filter(Boolean).length;

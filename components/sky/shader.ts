@@ -18,6 +18,8 @@ uniform float time;
 uniform vec4 rect[SHEETS];   // left, top, width, height
 uniform vec4 look[SHEETS];   // strength, soft edge, hour, fold
 uniform vec4 colors[SHEETS * 5]; // OKLab, height in the sky
+uniform float wave;       // 0 below the window, 1 fills it
+uniform vec3 waveColors[5]; // OKLab, from the crest down
 out vec4 result;
 
 float hash(vec2 p) {
@@ -81,6 +83,23 @@ void main() {
 
     float alpha = cover * look[s].x;
     painted = vec4(toRgb(lab) * alpha, alpha) + painted * (1.0 - alpha);
+  }
+
+  if (wave > 0.0) {
+    const float MIST = 0.26, DEPTH = 0.8;
+    vec2 p = at / size;
+    // Wider and lower on a phone, where the same hill would be a spike.
+    float wide = smoothstep(0.4, 1.4, size.x / size.y);
+    float across = (p.x - 0.5) / mix(0.32, 0.23, wide);
+    float hill = exp(-0.5 * across * across) * mix(1.1, 2.0, wide) * wave * (1.0 - wave);
+    float below = p.y - (1.0 + MIST - wave * (1.0 + MIST + DEPTH) - hill);
+    float deep = clamp(below / DEPTH, 0.0, 1.0);
+    deep = clamp(deep + grain * 0.12 * smoothstep(0.0, 0.1, deep) * (1.0 - smoothstep(0.6, 1.0, deep)), 0.0, 1.0) * 4.0;
+    vec3 lab = waveColors[0];
+    for (int c = 1; c < 5; c++) lab = mix(lab, waveColors[c], smoothstep(float(c) - 1.0, float(c), deep));
+    float cover = smoothstep(-MIST, 0.06, below);
+    cover = clamp(cover + grain * 0.4 * cover * (1.0 - cover), 0.0, 1.0);
+    painted = vec4(toRgb(lab) * cover, cover) + painted * (1.0 - cover);
   }
   result = painted;
 }`;

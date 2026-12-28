@@ -3,8 +3,8 @@
 import { motion, MotionConfig, useReducedMotion } from "framer-motion";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, useTransition } from "react";
-import { DURATION, EASE, EASE_AWAY } from "@/lib/motion";
-import { depthOf, frameOf, pageOf } from "@/lib/routes";
+import { DURATION, EASE, EASE_AWAY, WAVE } from "@/lib/motion";
+import { depthOf, frameOf, groundOf, pageOf } from "@/lib/routes";
 
 const NavigateContext = createContext<(href: string) => void>(() => {});
 
@@ -14,13 +14,14 @@ export const useNavigate = () => useContext(NavigateContext);
 /**
  * The old page fades, then the next one rises softly into place, or settles
  * down from above when going back. The sky moves on its own, see sky.tsx.
+ * Choosing a season sends its color up as a wave, and the page waits for it.
  */
 export function PageTransition({ header, children }: { header: React.ReactNode; children: React.ReactNode }) {
   const pathname = pageOf(usePathname());
   const router = useRouter();
   const reduced = useReducedMotion();
   const [pending, startTransition] = useTransition();
-  const [page, setPage] = useState({ pathname, step: 0, first: true });
+  const [page, setPage] = useState({ pathname, step: 0, first: true, wait: 0 });
   const [target, setTarget] = useState<string | null>(null);
   /** Between two closet pages only the [data-swap] part changes. */
   const [within, setWithin] = useState(false);
@@ -29,15 +30,17 @@ export function PageTransition({ header, children }: { header: React.ReactNode; 
   const shown = useRef(pathname);
 
   if (page.pathname !== pathname) {
-    setPage({ pathname, step: Math.sign(depthOf(pathname) - depthOf(page.pathname)), first: false });
+    setPage({ pathname, step: Math.sign(depthOf(pathname) - depthOf(page.pathname)), first: false, wait: reduced ? 0 : groundOf(pathname) ? WAVE.middle - DURATION.fast : groundOf(page.pathname) ? 0.2 : 0 });
     setTarget(null);
   }
 
   const navigate = useCallback((href: string) => {
     clearTimeout(timer.current);
     const go = () => {
-      startTransition(() => router.push(href));
-      setTarget(null);
+      startTransition(() => {
+        router.push(href);
+        setTarget(null);
+      });
     };
     const next = pageOf(new URL(href, location.href).pathname);
     if (reduced || next === pageOf(location.pathname)) return go();
@@ -58,23 +61,31 @@ export function PageTransition({ header, children }: { header: React.ReactNode; 
 
   const leaving = target !== null || pending;
 
+  const wave = groundOf(target ?? pathname);
+  /** The header changes its text color when the wave gets there. */
+  const [reached, setReached] = useState(wave);
+  useEffect(() => {
+    const later = setTimeout(() => setReached(wave), reduced ? 0 : (wave ? WAVE.top : WAVE.sinkingTop) * 1000);
+    return () => clearTimeout(later);
+  }, [wave, reduced]);
+
   // Lets an open detail view, which lives outside the page, fade out as well.
   useEffect(() => {
     document.documentElement.toggleAttribute("data-leaving", leaving);
   }, [leaving]);
 
-
   return (
     <NavigateContext value={navigate}>
       <MotionConfig reducedMotion="user">
-        {header}
-        <main ref={main} className="flex flex-1 flex-col overflow-x-clip">
+        <div data-wave={wave} data-ground={reached} className="contents">{header}</div>
+        <main ref={main} data-ground={groundOf(pathname)} className="flex flex-1 flex-col overflow-x-clip">
           <motion.div
             key={frameOf(pathname)}
             className="flex flex-1 flex-col"
             initial={page.first ? false : { opacity: 0, y: page.step * 14 }}
             animate={{ opacity: leaving && !within ? 0 : 1, y: 0 }}
-            transition={leaving ? { duration: DURATION.fast, ease: EASE_AWAY } : { duration: DURATION.slow, ease: EASE }}
+            transition={leaving ? { duration: DURATION.fast, ease: EASE_AWAY } : { duration: DURATION.slow, ease: EASE, delay: page.wait }}
+            style={{ "--rise-wait": `${page.wait}s` } as React.CSSProperties}
           >
             {children}
           </motion.div>

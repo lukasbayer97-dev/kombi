@@ -1,36 +1,47 @@
 import type { Season } from "./data/types";
+import { rgbToLab, type Lab } from "./oklab";
 
 /**
  * Four skies, one per season, painted like bokashi prints: a few colors that
  * run into each other from top to bottom. `at` is the height of each color,
  * from 0 (top) to 1 (horizon).
  */
-export type Sky = { line: string; colors: readonly { hex: string; at: number }[] };
+export type Sky = { line: string; colors: readonly { hex: string; at: number }[]; /** The wave that opens the season: from its soft crest to the color the page keeps, --ground-* in styles/tokens.css. */ wave: readonly string[] };
 
 export const SKIES: Record<Season, Sky> = {
   // Lilac dawn over blossom.
   spring: {
     line: "First blossom",
     colors: [{ hex: "#7d78e0", at: 0 }, { hex: "#8dbcf8", at: 0.28 }, { hex: "#ffeecb", at: 0.52 }, { hex: "#ff9fbe", at: 0.75 }, { hex: "#ea4c8b", at: 1 }],
+    wave: ["#7d78e0", "#8dbcf8", "#ffeecb", "#ffc4c6", "#ff9fbe"],
   },
   // Deep blue noon over a field of grain.
   summer: {
     line: "Long, bright days",
     colors: [{ hex: "#123a8c", at: 0 }, { hex: "#3488d8", at: 0.27 }, { hex: "#e3f0ee", at: 0.52 }, { hex: "#f6de62", at: 0.74 }, { hex: "#d29a1e", at: 1 }],
+    wave: ["#3488d8", "#86c0ec", "#e3f0ee", "#faea96", "#f6de62"],
   },
   // A cool evening above burning leaves.
   autumn: {
     line: "Low sun",
     colors: [{ hex: "#a5a3e2", at: 0 }, { hex: "#a9bbdd", at: 0.32 }, { hex: "#f0a35c", at: 0.55 }, { hex: "#ee6a24", at: 0.78 }, { hex: "#c5301c", at: 1 }],
+    wave: ["#a5a3e2", "#f0c08c", "#f0a35c", "#ee6a24", "#b32c16"],
   },
   // Night that clears towards snow.
   winter: {
     line: "Light on snow",
     colors: [{ hex: "#070d30", at: 0 }, { hex: "#123a8a", at: 0.3 }, { hex: "#4a9ade", at: 0.56 }, { hex: "#bfdcf0", at: 0.8 }, { hex: "#e6e8f3", at: 1 }],
+    // Upwards, from snow into the night: snow alone would hardly show on paper.
+    wave: ["#e6e8f3", "#bfdcf0", "#4a9ade", "#123a8a", "#0c1f5c"],
   },
 };
 
 export const COLORS_PER_SKY = 5;
+
+export function hexToLab(hex: string): Lab {
+  const value = parseInt(hex.slice(1), 16);
+  return rgbToLab(value >> 16, (value >> 8) & 255, value & 255);
+}
 
 /** The sky without grain, for browsers that cannot paint it. */
 export const skyGradient = (season: Season) => `linear-gradient(in oklab to bottom, ${SKIES[season].colors.map(({ hex, at }) => `${hex} ${at * 100}%`).join(", ")})`;

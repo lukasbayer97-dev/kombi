@@ -1,7 +1,6 @@
 "use client";
 
 import { NavLink } from "@/components/navigation/nav-link";
-import { SkySpot } from "@/components/sky/sky-spot";
 import { ITEM_TYPES, type Season } from "@/lib/data/types";
 import { useItems } from "@/lib/data/use-closet";
 import { routes, SEASON_NAMES, TYPE_NAMES } from "@/lib/routes";
@@ -11,7 +10,7 @@ export function TypePicker({ season }: { season: Season }) {
   const items = useItems();
 
   return (
-    <ChoiceScreen question={SEASON_NAMES[season]} sky={<SkySpot season={season} hour={0.5} strength={0.45} soft={140} className="absolute -inset-x-36 -bottom-16 top-2 -z-10 md:top-6" />}>
+    <ChoiceScreen question={SEASON_NAMES[season]}>
       {items.status === "error" && <li><ClosetError /></li>}
       {ITEM_TYPES.map((type, i) => {
         const count = items.status === "ready" ? items.data.filter((item) => item.type === type && item.seasons.includes(season)).length : null;
@@ -32,7 +31,7 @@ export function TypePicker({ season }: { season: Season }) {
               className="flex items-baseline gap-4 py-0.5 text-display font-medium md:py-1"
             >
               {TYPE_NAMES[type]}
-              <span className="text-body font-normal tracking-normal text-foreground/80 tabular-nums">{count}</span>
+              <span className="text-body font-normal tracking-normal text-muted-foreground tabular-nums">{count}</span>
             </NavLink>
           </li>
         );

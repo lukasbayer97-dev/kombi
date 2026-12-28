@@ -216,7 +216,7 @@
 
 /* Answers arrive one after the other. */
 .kombi-rise {
-  animation: kombi-rise var(--motion-slow) var(--motion-ease) calc(var(--i, 0) * 55ms) backwards;
+  animation: kombi-rise var(--motion-slow) var(--motion-ease) calc(var(--rise-wait, 0s) + var(--i, 0) * 55ms) backwards;
 }
 @keyframes kombi-rise {
   from { opacity: 0; transform: translateY(0.875rem); }
@@ -234,5 +234,24 @@
   .kombi-rise,
   [data-swap] {
     animation: none;
+  }
+}
+
+/* A season fills its page. The wave in sky.tsx paints the color first, then the
+   page takes it over, so it is also there on reload and past the edges. */
+body:has([data-wave]) {
+  transition: background-color 0s var(--motion-wave);
+}
+body:has([data-wave="spring"]) { background-color: var(--ground-spring); }
+body:has([data-wave="summer"]) { background-color: var(--ground-summer); }
+body:has([data-wave="autumn"]) { background-color: var(--ground-autumn); }
+body:has([data-wave="winter"]) { background-color: var(--ground-winter); }
+[data-plain-sky] body {
+  transition: background-color var(--motion-slow) var(--motion-ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  body:has([data-wave]),
+  [data-plain-sky] body {
+    transition: none;
   }
 }

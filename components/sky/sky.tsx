@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import type { Season } from "@/lib/data/types";
-import { rgbToLab } from "@/lib/oklab";
-import { COLORS_PER_SKY, matchSheets, SKIES } from "@/lib/skies";
+import { WAVE } from "@/lib/motion";
+import { COLORS_PER_SKY, hexToLab, matchSheets, SKIES } from "@/lib/skies";
 import { FRAGMENT, MAX_SHEETS, VERTEX } from "./shader";
 
 /** left, top, width, height · strength, soft edge, hour, fold · 5 colors with their height */
@@ -25,10 +25,8 @@ const PATIENCE = 450;
 const DRIFT_INTERVAL = 1000 / 24;
 const TALLEST = 1800;
 
-const PAINTS = Object.fromEntries(Object.entries(SKIES).map(([season, { colors }]) => [season, colors.flatMap(({ hex, at }) => {
-  const value = parseInt(hex.slice(1), 16);
-  return [...rgbToLab(value >> 16, (value >> 8) & 255, value & 255), at];
-})])) as Record<Season, number[]>;
+const PAINTS = Object.fromEntries(Object.entries(SKIES).map(([season, { colors }]) => [season, colors.flatMap(({ hex, at }) => [...hexToLab(hex), at])])) as Record<Season, number[]>;
+const WAVES = Object.fromEntries(Object.entries(SKIES).map(([season, { wave }]) => [season, new Float32Array(wave.flatMap(hexToLab))])) as Record<Season, Float32Array>;
 
 /** Paints the skies behind every page, at the places marked with SkySpot. */
 export function Sky() {
@@ -45,6 +43,10 @@ export function Sky() {
     const sheets: Sheet[] = [];
     // A finger leaves no pointer behind that could point at something.
     const POINTED = matchMedia("(hover: hover)").matches ? ":hover, :focus-visible" : ":focus-visible";
+    const chosen = () => document.querySelector<HTMLElement>("[data-wave]")?.dataset.wave as Season | undefined;
+    const start = chosen();
+    /** Runs by the clock, because the page and the header are timed to it. */
+    const wave = { colors: WAVES[start ?? "spring"], level: start ? 1 : 0, from: 0, to: start ? 1 : 0, since: 0 };
     let frame = 0;
     let last = 0;
     let drawn = 0;
@@ -53,9 +55,24 @@ export function Sky() {
     let slow = 0;
     let still = false;
 
+    /** Sends the wave up or lets it sink. True while it moves. */
+    function roll(now: number) {
+      const season = chosen();
+      const to = season ? 1 : 0;
+      if (season) wave.colors = WAVES[season];
+      if (to !== wave.to) Object.assign(wave, { from: wave.level, to, since: now });
+      if (wave.level === wave.to) return false;
+      const t = calm.matches ? 1 : Math.min(1, (now - wave.since) / (WAVE.whole * 1000));
+      wave.level = t === 1 ? to : wave.from + (to - wave.from) * t * t * (3 - 2 * t);
+      return true;
+    }
+
     function aim(now: number) {
       const spots = [...document.querySelectorAll<HTMLElement>("[data-sky]")].slice(0, MAX_SHEETS);
       if (spots.length === 0) {
+        // The wave rolls over the skies, then they are gone.
+        if (wave.level === 1) sheets.length = 0;
+        if (wave.to === 1) return;
         missing ||= now;
         if (now - missing > PATIENCE) sheets.forEach(leave);
         return;
@@ -133,8 +150,9 @@ export function Sky() {
       const passed = last ? stamp - last : 16;
       last = stamp;
       const before = sheets.length;
+      const rolling = roll(stamp);
       aim(stamp);
-      const moving = move(Math.min(passed, 34) / 1000);
+      const moving = move(Math.min(passed, 34) / 1000) || rolling;
       const drifting = !calm.matches && !still && sheets.length > 0 && stamp - drawn >= DRIFT_INTERVAL;
       const resized = paint!.fit(sheets);
       if (!moving && !drifting && !resized && before === 0 && sheets.length === 0) return;
@@ -144,7 +162,7 @@ export function Sky() {
       if (slow > 20) still = true;
       time += Math.min(stamp - drawn, 100) / 1000;
       drawn = stamp;
-      paint!.draw(sheets, calm.matches ? 0 : time);
+      paint!.draw(sheets, calm.matches ? 0 : time, wave);
     }
 
     frame = requestAnimationFrame(tick);
@@ -189,7 +207,7 @@ function createPainter(canvas: HTMLCanvasElement) {
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(gl.getAttribLocation(program, "corner"), 2, gl.FLOAT, false, 0, 0);
   const place = (name: string) => gl.getUniformLocation(program, name);
-  const at = { size: place("size"), density: place("density"), time: place("time"), rect: place("rect"), look: place("look"), colors: place("colors") };
+  const at = { size: place("size"), density: place("density"), time: place("time"), rect: place("rect"), look: place("look"), colors: place("colors"), wave: place("wave"), waveColors: place("waveColors") };
   const rect = new Float32Array(MAX_SHEETS * 4);
   const look = new Float32Array(MAX_SHEETS * 4);
   const colors = new Float32Array(MAX_SHEETS * COLORS_PER_SKY * 4);
@@ -212,7 +230,7 @@ function createPainter(canvas: HTMLCanvasElement) {
       gl.viewport(0, 0, canvas.width, canvas.height);
       return true;
     },
-    draw(sheets: readonly Sheet[], time: number) {
+    draw(sheets: readonly Sheet[], time: number, wave: { level: number; colors: Float32Array }) {
       look.fill(0);
       sheets.slice(0, MAX_SHEETS).forEach(({ now }, i) => {
         rect.set(now.subarray(0, 4), i * 4);
@@ -225,6 +243,8 @@ function createPainter(canvas: HTMLCanvasElement) {
       gl.uniform4fv(at.rect, rect);
       gl.uniform4fv(at.look, look);
       gl.uniform4fv(at.colors, colors);
+      gl.uniform1f(at.wave, wave.level);
+      gl.uniform3fv(at.waveColors, wave.colors);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
