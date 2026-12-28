@@ -5,7 +5,7 @@ import type { Item } from "@/lib/data/types";
 import { cn } from "@/lib/utils";
 import { FIGURE_RATIO, OutfitFigure, spotOf } from "./outfit-figure";
 
-const GROW = { duration: 950, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "both" } as const;
+const GROW = { duration: 1050, easing: "cubic-bezier(0.32, 0.72, 0, 1)", fill: "both" } as const;
 
 /** The outfit in front, large, with a numbered dot on every piece. It grows out of its place in the ring. */
 export function LookView({ label, name, pieces, from, hot, onHot, onPin, onClosed }: {
@@ -45,7 +45,7 @@ export function LookView({ label, name, pieces, from, hot, onHot, onPin, onClose
     const end = node && placeBefore(node, origin.current());
     if (!node || !end) return onClosed();
     setLeaving(true);
-    node.animate([{ transform: "none" }, { transform: end }], { ...GROW, duration: 600 }).finished.then(onClosed, onClosed);
+    node.animate([{ transform: "none" }, { transform: end }], { ...GROW, duration: 760 }).finished.then(onClosed, onClosed);
   }
 
   useEffect(() => {

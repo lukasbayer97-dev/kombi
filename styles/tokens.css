@@ -5,11 +5,12 @@
 :root {
   color-scheme: light;
 
-  /* Color: off-white, near-black, one neutral gray. The only other
+  /* Color: off-white, near-black, one neutral gray in two tones. The only other
      colors are the clothes and the four season skies in lib/skies.ts. */
   --paper: #fafaf8;
   --ink: #151413;
-  --gray: #6b6a67; /* 5.2:1 on paper */
+  --gray: #737270; /* 4.6:1 on paper, for secondary text */
+  --gray-soft: #908f8b; /* 3.1:1, only for large or decorative text */
   --hairline: color-mix(in oklab, var(--gray) 24%, var(--paper));
 
   /* shadcn variables */
@@ -25,6 +26,7 @@
   --secondary-foreground: var(--ink);
   --muted: color-mix(in oklab, var(--gray) 8%, var(--paper));
   --muted-foreground: var(--gray);
+  --soft-foreground: var(--gray-soft);
   --accent: var(--muted);
   --accent-foreground: var(--ink);
   --destructive: var(--ink);
@@ -49,8 +51,8 @@
   --size-touch: 2.75rem;
 
   /* Motion, mirrored for Framer Motion in lib/motion.ts */
-  --motion-fast: 180ms;
-  --motion-base: 320ms;
-  --motion-slow: 640ms;
-  --motion-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-fast: 260ms;
+  --motion-base: 520ms;
+  --motion-slow: 1000ms;
+  --motion-ease: cubic-bezier(0.32, 0.72, 0, 1); /* starts gently, lands slowly */
 }

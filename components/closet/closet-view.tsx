@@ -23,7 +23,7 @@ export function ClosetView({ season, type }: { season: Season; type: ItemType })
         <Switcher label="Type" options={ITEM_TYPES.map((t) => ({ href: routes.closet(season, t), name: TYPE_NAMES[t], current: t === type }))} />
       </div>
 
-      <div className="flex flex-1 flex-col justify-center py-4">
+      <div key={name} data-swap className="flex flex-1 flex-col justify-center py-4">
         {items.status === "loading" && <p role="status" className="px-gutter text-body text-muted-foreground">Opening your closet…</p>}
         {items.status === "error" && <div className="px-gutter"><ClosetError /></div>}
         {items.status === "ready" && matching.length === 0 && (

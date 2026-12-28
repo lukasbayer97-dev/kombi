@@ -39,10 +39,11 @@ export function LookPanel({ outfit, pieces, hot, reveal, onHot, onRemove }: {
         <h2 className="text-body font-medium">{SEASON_NAMES[outfit.season]} outfit</h2>
         <span className="text-caption text-muted-foreground">{pieces.length} {pieces.length === 1 ? "piece" : "pieces"}</span>
       </div>
-      <ul ref={list} key={outfit.id} className="flex snap-x snap-mandatory scroll-px-5 overflow-x-auto overscroll-x-contain px-5 [scrollbar-width:none] md:min-h-0 md:flex-1 md:snap-none md:flex-col md:overflow-x-visible md:overflow-y-auto md:px-8 md:[scrollbar-width:thin]">
+      <ul data-dim ref={list} key={outfit.id} className="flex snap-x snap-mandatory scroll-px-5 overflow-x-auto overscroll-x-contain px-5 [scrollbar-width:none] md:min-h-0 md:flex-1 md:snap-none md:flex-col md:overflow-x-visible md:overflow-y-auto md:px-8 md:[scrollbar-width:thin]">
         {pieces.map((piece, i) => (
           <li
             key={piece.id}
+            data-dim-item
             data-hot={hot === piece.id || undefined}
             style={{ animationDelay: `${i * 85 + 80}ms` }}
             className={cn(
@@ -61,8 +62,7 @@ export function LookPanel({ outfit, pieces, hot, reveal, onHot, onRemove }: {
               <NavLink href={routes.item(piece.id, outfit.season)} className="inline-flex min-h-6 max-w-full items-center text-body underline decoration-transparent underline-offset-[6px] transition-colors duration-(--motion-fast) hover:decoration-foreground"><span className="line-clamp-2">{piece.name}</span></NavLink>
               <span className="block text-caption text-muted-foreground">{SUBTYPE_NAMES[piece.subtype]}</span>
             </span>
-            <TextLink href={routes.combine(outfit.season, ids, piece.type, outfit.id)} aria-label={`Swap ${piece.name}`}>Swap</TextLink>
-            <span aria-hidden="true" className="absolute inset-x-0 bottom-[-1px] hidden h-px origin-left scale-x-0 bg-foreground transition-transform duration-(--motion-slow) ease-kombi group-data-hot:scale-x-100 motion-reduce:transition-none md:block" />
+            <TextLink href={routes.combine(outfit.season, ids, piece.type, outfit.id)} aria-label={`Swap ${piece.name}`} className="text-muted-foreground hover:text-foreground">Swap</TextLink>
           </li>
         ))}
       </ul>

@@ -21,6 +21,7 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-soft-foreground: var(--soft-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
@@ -197,4 +198,41 @@
 }
 @keyframes kombi-splash-end {
   to { opacity: 0; visibility: hidden; }
+}
+
+/* Pointing at one item greys out the others. */
+[data-dim-item] {
+  transition: opacity var(--motion-base) var(--motion-ease);
+}
+[data-dim]:has([data-hot]) [data-dim-item]:not([data-hot]),
+[data-dim]:has([data-dim-item]:focus-visible) [data-dim-item]:not(:focus-visible, :hover) {
+  opacity: 0.28;
+}
+@media (hover: hover) {
+  [data-dim]:has([data-dim-item]:hover) [data-dim-item]:not(:hover) {
+    opacity: 0.28;
+  }
+}
+
+/* Answers arrive one after the other. */
+.kombi-rise {
+  animation: kombi-rise var(--motion-slow) var(--motion-ease) calc(var(--i, 0) * 55ms) backwards;
+}
+@keyframes kombi-rise {
+  from { opacity: 0; transform: translateY(0.875rem); }
+}
+
+/* Between two pages of the closet the menus stay, and only this part changes. */
+[data-swap] {
+  animation: kombi-rise var(--motion-slow) var(--motion-ease);
+  transition: opacity var(--motion-fast) cubic-bezier(0.4, 0, 0.6, 1);
+}
+[data-leaving] [data-swap] {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kombi-rise,
+  [data-swap] {
+    animation: none;
+  }
 }

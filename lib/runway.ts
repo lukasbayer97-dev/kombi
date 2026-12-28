@@ -78,7 +78,7 @@ export const limitPlace = (place: number, count: number) => (turns(count) ? plac
 
 export type Spring = { at: number; speed: number };
 
-const STIFFNESS = 95;
+const STIFFNESS = 52;
 const DAMPING = 2 * Math.sqrt(STIFFNESS);
 
 /** Moves towards the goal without overshooting. True once it has arrived. */

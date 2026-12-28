@@ -34,6 +34,12 @@ export const routes = {
 /** Pages with the same name stay in place when the address changes: turning the outfit ring is no new page. */
 export const pageOf = (pathname: string) => (pathname.startsWith("/outfits/") ? "/outfits" : pathname);
 
+/** The part around the content that stays when moving between two closet pages. */
+export const frameOf = (pathname: string) => {
+  const [season, type, ...rest] = pathname.split("/").filter(Boolean);
+  return season && type && rest.length === 0 && parseSeason(season) && parseType(type) ? "closet" : pathname;
+};
+
 /** How far a page is from the start. Decides the direction of the transition. */
 export function depthOf(pathname: string) {
   return pathname.split("/").filter(Boolean).length;

@@ -12,12 +12,14 @@ const STRENGTH = 4;
 const SOFT = 5;
 const HOUR = 6;
 
-type Sheet = { season: Season; leaving: boolean; now: Float32Array; speed: Float32Array; goal: Float32Array; wait: number };
+type Sheet = { season: Season; leaving: boolean; now: Float32Array; speed: Float32Array; /** Follows the goal, so that a sheet starts to move gently. */ lead: Float32Array; goal: Float32Array; wait: number };
 
 /** Critically damped, so sheets glide into place without bouncing. */
-const STIFFNESS = 46;
+const STIFFNESS = 34;
+/** Seconds a sheet takes to get going. */
+const EASE_IN = 0.13;
 /** Skies that leave make room quickly. */
-const STIFFNESS_LEAVING = 160;
+const STIFFNESS_LEAVING = 80;
 /** How long a sky stays when a screen has no place for it yet, for example while the closet opens. */
 const PATIENCE = 450;
 const DRIFT_INTERVAL = 1000 / 24;
@@ -41,6 +43,8 @@ export function Sky() {
 
     const calm = matchMedia("(prefers-reduced-motion: reduce)");
     const sheets: Sheet[] = [];
+    // A finger leaves no pointer behind that could point at something.
+    const POINTED = matchMedia("(hover: hover)").matches ? ":hover, :focus-visible" : ":focus-visible";
     let frame = 0;
     let last = 0;
     let drawn = 0;
@@ -65,12 +69,14 @@ export function Sky() {
       spots.forEach((spot, i) => {
         const season = spot.dataset.sky as Season;
         const box = spot.getBoundingClientRect();
-        const touched = spot.closest("a")?.matches(":hover, :focus-visible") ? 0.35 : 0;
-        const goal = [box.left - top.left, box.top - top.top, box.width, box.height, Number(spot.dataset.strength), Number(spot.dataset.soft), Number(spot.dataset.hour) + touched, Number(spot.dataset.fold), ...PAINTS[season]];
+        // Greys out together with its link, see [data-dim] in globals.css.
+        const link = spot.closest<HTMLElement>("[data-dim-item]");
+        const dimmed = link && !link.matches(POINTED) && link.closest("[data-dim]")?.querySelector(`[data-dim-item]:is(${POINTED})`) ? 0.28 : 1;
+        const goal = [box.left - top.left, box.top - top.top, box.width, box.height, Number(spot.dataset.strength) * dimmed, Number(spot.dataset.soft), Number(spot.dataset.hour), Number(spot.dataset.fold), ...PAINTS[season]];
         let sheet = placed[i];
         if (!sheet) {
           // A new sheet unrolls from its top edge.
-          sheet = { season, leaving: false, now: Float32Array.from(goal), speed: new Float32Array(VALUES), goal: Float32Array.from(goal), wait: spots.length > 1 ? i * 0.09 : 0 };
+          sheet = { season, leaving: false, now: Float32Array.from(goal), speed: new Float32Array(VALUES), lead: Float32Array.from(goal), goal: Float32Array.from(goal), wait: spots.length > 1 ? i * 0.09 : 0 };
           sheet.now[3] = 0;
           if (goal[SOFT]! > 1) sheet.now[STRENGTH] = 0;
           if (sheets.length >= MAX_SHEETS) sheets.splice(sheets.findIndex((old) => old.leaving), 1);
@@ -93,7 +99,7 @@ export function Sky() {
     function move(seconds: number) {
       let moving = false;
       for (let i = sheets.length - 1; i >= 0; i--) {
-        const { now, speed, goal, leaving } = sheets[i]!;
+        const { now, speed, lead, goal, leaving } = sheets[i]!;
         if (sheets[i]!.wait > 0 && !calm.matches) {
           sheets[i]!.wait -= seconds;
           moving = true;
@@ -101,14 +107,15 @@ export function Sky() {
         }
         for (let v = 0; v < VALUES; v++) {
           if (calm.matches) {
-            now[v] = goal[v]!;
+            now[v] = lead[v] = goal[v]!;
             speed[v] = 0;
             continue;
           }
           const pull = leaving ? STIFFNESS_LEAVING : STIFFNESS;
+          lead[v]! += (goal[v]! - lead[v]!) * (1 - Math.exp(-seconds / EASE_IN));
           const steps = 3;
           for (let n = 0; n < steps; n++) {
-            speed[v]! += ((goal[v]! - now[v]!) * pull - speed[v]! * 2 * Math.sqrt(pull)) * (seconds / steps);
+            speed[v]! += ((lead[v]! - now[v]!) * pull - speed[v]! * 2 * Math.sqrt(pull)) * (seconds / steps);
             now[v]! += speed[v]! * (seconds / steps);
           }
           const close = v < 4 || v === SOFT ? 0.3 : 0.002;
