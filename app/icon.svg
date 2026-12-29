@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- The K of DM Sans. Every color stands out from white as well as from near-black, so one icon fits light and dark tabs. -->
+  <linearGradient id="year" gradientUnits="userSpaceOnUse" x1="10" y1="5" x2="52" y2="59">
+    <stop stop-color="#2f86dc"/>
+    <stop offset=".34" stop-color="#7d78e0"/>
+    <stop offset=".66" stop-color="#ea4c8b"/>
+    <stop offset="1" stop-color="#ee6a24"/>
+  </linearGradient>
+  <path fill="url(#year)" d="M10.32 59V5H20.73V26.38L40.27 5H53.11L33.23 26.39L53.68 59H40.98L25.8 34.43L20.73 39.88V59Z"/>
+</svg>
