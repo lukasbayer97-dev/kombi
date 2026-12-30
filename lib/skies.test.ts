@@ -38,8 +38,10 @@ describe("skies", () => {
   });
 
   it("gives a piece another color of its season when pointed at", () => {
-    const behind = (season: Season, color: string) => new Set(Array.from({ length: 8 }, (_, i) => accentBehind(season, color, i)));
+    const behind = (season: Season, color: string) => new Set(Array.from({ length: 8 }, (_, i) => accentBehind(season, [color], i)));
     expect(behind("autumn", "#1c1c1e")).toEqual(new Set(ACCENTS.autumn));
+    // Every piece of an outfit stays visible.
+    expect(accentBehind("winter", ["#22304f", "#4a9be4", "#1c1c1e"], 1)).toBe("#e6e8f3");
     // A navy coat never disappears in the night.
     expect(behind("winter", "#22304f")).not.toContain("#24599f");
   });

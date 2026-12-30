@@ -11,6 +11,7 @@ import { outfitsWith, type OutfitIdea } from "@/lib/engine";
 import { paletteName } from "@/lib/engine/palette";
 import { sameOutfit, WEAR_ORDER } from "@/lib/outfit-state";
 import { routes } from "@/lib/routes";
+import { accentBehind, cellColors } from "@/lib/skies";
 import { cn } from "@/lib/utils";
 
 /** Whole outfits around one piece, ready to look at or to save. */
@@ -56,19 +57,20 @@ function Idea({ idea, season, place }: { idea: OutfitIdea; season: Season; place
   }
 
   return (
-    <li className="kombi-idea group relative flex min-h-[20rem] flex-col" style={{ animationDelay: `${350 + place * 70}ms` }}>
-      <NavLink href={routes.combine(season, ids, "outfit")} className="flex flex-1 flex-col -outline-offset-4">
-        <span className="grid min-h-0 flex-1 place-items-center pb-3 pt-11 transition-[scale] duration-(--motion-slow) ease-kombi group-hover:scale-[1.04] motion-reduce:transition-none">
-          <OutfitFigure pieces={worn} className="[--figure-height:min(13rem,26svh)] md:[--figure-height:min(17rem,27svh)]" />
+    <li className="kombi-cell kombi-idea relative flex min-h-[20rem] flex-col overflow-clip" style={{ animationDelay: `${350 + place * 70}ms`, ...cellColors(season, accentBehind(season, worn.map(({ color }) => color), place)) } as React.CSSProperties}>
+      <span aria-hidden="true" className="kombi-cell-wave" />
+      <NavLink href={routes.combine(season, ids, "outfit")} className="relative flex flex-1 flex-col -outline-offset-4">
+        <span className="kombi-cell-picture grid min-h-0 flex-1 place-items-center pb-3 pt-11">
+          <OutfitFigure pieces={worn} className="[--figure-height:min(13rem,26svh)] md:[--figure-height:min(17rem,23svh)]" />
         </span>
-        <span className="block p-4 pt-2 text-caption">
+        <span className="kombi-cell-text block p-4 pt-2 text-caption">
           <span aria-hidden="true" className="mb-2 flex gap-1">{worn.map(({ id, color }) => <span key={id} className="size-3 rounded-full" style={{ background: color }} />)}</span>
           <span className="block font-medium">{name}</span>
-          <span className="block text-muted-foreground">{idea.reason}</span>
+          <span className="kombi-cell-quiet block">{idea.reason}</span>
           <span className="sr-only">With {worn.map((piece) => piece.name).join(", ")}</span>
         </span>
       </NavLink>
-      <button type="button" onClick={toggle} className={cn("absolute right-1 top-1 inline-flex min-h-touch items-center gap-1.5 rounded-lg px-3 text-caption transition-colors duration-(--motion-fast) hover:text-foreground", !saved && "text-muted-foreground")}>
+      <button type="button" onClick={toggle} className={cn("kombi-cell-text -outline-offset-4 absolute right-1 top-1 inline-flex min-h-touch items-center gap-1.5 rounded-lg px-3 text-caption hover:text-foreground", !saved && "text-muted-foreground")}>
         <Icon name={saved ? "check" : "plus"} className="size-3.5" />{state === "failed" ? "Try again" : saved ? "Saved" : "Save"}<span className="sr-only">{name}</span>
       </button>
     </li>

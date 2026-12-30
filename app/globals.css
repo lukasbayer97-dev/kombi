@@ -129,9 +129,8 @@
 @keyframes kombi-row {
   from { opacity: 0; transform: translateY(1.25rem); filter: blur(8px); }
 }
-/* A suggested outfit, one square like in the clothes grid. */
+/* A suggested outfit, a .kombi-cell that rises into place. */
 .kombi-idea {
-  box-shadow: 0 0 0 0.5px color-mix(in oklab, var(--foreground) 16%, var(--background));
   animation: kombi-rise-idea var(--motion-slow) var(--motion-ease) backwards;
 }
 @keyframes kombi-rise-idea {
@@ -272,7 +271,7 @@ body:has([data-wave="closet"]) { background-color: var(--ground-closet); }
   }
 }
 
-/* One square of the clothes grid. Pointing at it sends the colors of the season up behind the piece, until the
+/* One square of the clothes grid or one suggested outfit. Pointing at it sends the colors of the season up behind the piece, until the
    square has a color of its own. Its colors come from the piece, see clothes-grid.tsx. */
 .kombi-cell {
   box-shadow: 0 0 0 0.5px color-mix(in oklab, var(--foreground) 16%, var(--background));
@@ -294,15 +293,16 @@ body:has([data-wave="closet"]) { background-color: var(--ground-closet); }
 .kombi-cell-quiet {
   color: var(--muted-foreground);
 }
-.kombi-cell[data-hot] .kombi-cell-wave { transform: translateY(-100%); transition-duration: 1.5s; }
-.kombi-cell[data-hot] .kombi-cell-picture { scale: 1.05; }
-.kombi-cell[data-hot] .kombi-cell-text { color: var(--cell-text); }
-.kombi-cell[data-hot] .kombi-cell-quiet { color: var(--cell-quiet); }
+.kombi-cell:has(:focus-visible) { --ring: var(--cell-text); }
+.kombi-cell:is([data-hot], :has(:focus-visible)) .kombi-cell-wave { transform: translateY(-100%); transition-duration: 1.5s; }
+.kombi-cell:is([data-hot], :has(:focus-visible)) .kombi-cell-picture { scale: 1.05; }
+.kombi-cell:is([data-hot], :has(:focus-visible)) .kombi-cell-text { color: var(--cell-text); }
+.kombi-cell:is([data-hot], :has(:focus-visible)) .kombi-cell-quiet { color: var(--cell-quiet); }
 @media (hover: hover) {
-  [data-grid]:not([data-moving]) .kombi-cell:hover .kombi-cell-wave { transform: translateY(-100%); transition-duration: 1.5s; }
-  [data-grid]:not([data-moving]) .kombi-cell:hover .kombi-cell-picture { scale: 1.05; }
-  [data-grid]:not([data-moving]) .kombi-cell:hover .kombi-cell-text { color: var(--cell-text); }
-  [data-grid]:not([data-moving]) .kombi-cell:hover .kombi-cell-quiet { color: var(--cell-quiet); }
+  .kombi-cell:hover:not([data-moving] *) .kombi-cell-wave { transform: translateY(-100%); transition-duration: 1.5s; }
+  .kombi-cell:hover:not([data-moving] *) .kombi-cell-picture { scale: 1.05; }
+  .kombi-cell:hover:not([data-moving] *) .kombi-cell-text { color: var(--cell-text); }
+  .kombi-cell:hover:not([data-moving] *) .kombi-cell-quiet { color: var(--cell-quiet); }
 }
 @media (prefers-reduced-motion: reduce) {
   .kombi-cell-wave,

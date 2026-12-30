@@ -68,6 +68,12 @@ export const needsLightText = (accent: string) => hexToLab(accent)[0] < 0.55;
 
 export const colorOf = (ground: Ground) => WAVES[ground].at(-1)!;
 
+/** What a square needs to change its color, see .kombi-cell in app/globals.css. */
+export function cellColors(season: Season, accent: string) {
+  const text = needsLightText(accent) ? "var(--paper)" : "var(--ink)";
+  return { "--cell-wave": waveGradient(season, accent), "--cell-text": text, "--cell-quiet": `color-mix(in oklab, ${text} 86%, ${accent})` };
+}
+
 /** A wave to slide up behind one piece: its crest dissolves, the lower third is the accent that stays. */
 export function waveGradient(season: Season, accent: string) {
   const colors = SKIES[season].wave;
@@ -75,11 +81,12 @@ export function waveGradient(season: Season, accent: string) {
   return `linear-gradient(in oklab to bottom, transparent, ${[...far.slice(0, COLORS_PER_SKY - 1), accent].map((color, i) => `${color} ${14 + i * 13}%`).join(", ")})`;
 }
 
-/** The color behind a piece while it is pointed at: one of its season, and never one that swallows the piece. */
-export function accentBehind(season: Season, color: string, index: number): string {
-  const clear = ACCENTS[season].filter((accent) => distance(accent, color) > 0.2);
-  const from = clear.length > 0 ? clear : ACCENTS[season];
-  return from[index % from.length]!;
+/** The color behind a piece or an outfit while it is pointed at: one of its season, and never one that swallows a piece. */
+export function accentBehind(season: Season, colors: readonly string[], index: number): string {
+  const gap = (accent: string) => Math.min(...colors.map((color) => distance(accent, color)));
+  const clear = ACCENTS[season].filter((accent) => gap(accent) > 0.2);
+  // With many colors at once there may be none, then the one furthest from all of them.
+  return clear[index % clear.length] ?? ACCENTS[season].reduce((a, b) => (gap(b) > gap(a) ? b : a));
 }
 
 export function hexToLab(hex: string): Lab {

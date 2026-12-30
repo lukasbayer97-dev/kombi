@@ -5,7 +5,7 @@ import { PiecePicture } from "@/components/outfit/piece-picture";
 import type { Item, Season } from "@/lib/data/types";
 import { indexAt, nearest, squareSize } from "@/lib/pieces/grid";
 import { stands } from "@/lib/pieces/picture";
-import { accentBehind, needsLightText, waveGradient } from "@/lib/skies";
+import { accentBehind, cellColors } from "@/lib/skies";
 import { cn } from "@/lib/utils";
 import { PieceDetail } from "./piece-detail";
 
@@ -207,8 +207,8 @@ export function ClothesGrid({ items, season, label, notes, className, startOpen,
     steer(nearest(index, count, place.current));
   }
 
-  const accents = useMemo(() => items.map((item, i) => accentBehind(season, item.color, i)), [items, season]);
-  const waves = useMemo(() => accents.map((accent) => waveGradient(season, accent)), [accents, season]);
+  const accents = useMemo(() => items.map((item, i) => accentBehind(season, [item.color], i)), [items, season]);
+  const colors = useMemo(() => accents.map((accent) => cellColors(season, accent)), [accents, season]);
   const squares = view.width === 0 ? [] : Array.from({ length: Math.ceil(view.height / side) + 3 }, (_, r) => Array.from({ length: Math.ceil(view.width / side) + 3 }, (_, c) => ({ column: corner.column + c - 1, row: corner.row + r - 1 }))).flat();
   const openKey = open && keyOf(open);
   const openIndex = open && indexAt(open.column, open.row, count);
@@ -255,7 +255,7 @@ export function ClothesGrid({ items, season, label, notes, className, startOpen,
             const key = keyOf({ column, row });
             const index = indexAt(column, row, count);
             const item = items[index]!;
-            return <Cell key={key} name={key} item={item} note={notes.get(item.id)} accent={accents[index]!} wave={waves[index]!} left={column * side} top={row * side} side={side} hot={hot !== null && keyOf(hot) === key && key !== openKey} lifted={key === openKey} />;
+            return <Cell key={key} name={key} item={item} note={notes.get(item.id)} colors={colors[index]!} left={column * side} top={row * side} side={side} hot={hot !== null && keyOf(hot) === key && key !== openKey} lifted={key === openKey} />;
           })}
         </div>
         <p className={cn("pointer-events-none absolute bottom-6 left-1/2 w-max -translate-x-1/2 rounded-full bg-foreground px-4 py-2 text-caption text-background transition-opacity duration-(--motion-slow)", explored && "opacity-0")}>Drag to look around</p>
@@ -279,14 +279,13 @@ export function ClothesGrid({ items, season, label, notes, className, startOpen,
   );
 }
 
-const Cell = memo(function Cell({ name, item, note, accent, wave, left, top, side, hot, lifted }: { name: string; item: Item; note?: Note; accent: string; wave: string; left: number; top: number; side: number; hot: boolean; lifted: boolean }) {
-  const text = needsLightText(accent) ? "var(--paper)" : "var(--ink)";
+const Cell = memo(function Cell({ name, item, note, colors, left, top, side, hot, lifted }: { name: string; item: Item; note?: Note; colors: ReturnType<typeof cellColors>; left: number; top: number; side: number; hot: boolean; lifted: boolean }) {
   return (
     <div
       data-cell={name}
       data-hot={hot || undefined}
       className="kombi-cell absolute cursor-pointer overflow-clip"
-      style={{ left, top, width: side, height: side, "--cell-wave": wave, "--cell-text": text, "--cell-quiet": `color-mix(in oklab, ${text} 86%, ${accent})` } as React.CSSProperties}
+      style={{ left, top, width: side, height: side, ...colors } as React.CSSProperties}
     >
       <span className="kombi-cell-wave" />
       <span className="kombi-cell-picture absolute inset-0">
