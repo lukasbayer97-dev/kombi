@@ -1,5 +1,5 @@
 import { ITEM_TYPES, SEASONS, type ItemType, type Season } from "./data/types";
-import { typeGround, type Ground } from "./skies";
+import type { Ground } from "./skies";
 
 export const SEASON_NAMES: Record<Season, string> = { spring: "Spring", summer: "Summer", autumn: "Autumn", winter: "Winter" };
 export const TYPE_NAMES: Record<ItemType, string> = { top: "Tops", bottom: "Bottoms", outerwear: "Outerwear", shoes: "Shoes", accessory: "Accessories" };
@@ -21,7 +21,8 @@ export function parseType(slug: string): ItemType | undefined {
 export const routes = {
   home: "/",
   season: (season: Season) => `/${season}`,
-  closet: (season: Season, type: ItemType) => `/${season}/${TYPE_SLUGS[type]}`,
+  /** `open` is the piece to show with its outfits. */
+  closet: (season: Season, type: ItemType, open?: string) => `/${season}/${TYPE_SLUGS[type]}${open ? `?piece=${encodeURIComponent(open)}` : ""}`,
   /** `show` is the type to choose now, or "outfit" for the whole outfit. Without it the next missing type comes up. `editing` is the saved outfit to change. */
   combine: (season: Season, itemIds: string[], show?: ItemType | "outfit", editing?: string) =>
     `/${season}/combine?items=${itemIds.map(encodeURIComponent).join(",")}${show ? `&show=${show === "outfit" ? show : TYPE_SLUGS[show]}` : ""}${editing ? `&edit=${encodeURIComponent(editing)}` : ""}`,
@@ -42,7 +43,7 @@ export const frameOf = (pathname: string) => {
   return season && type && rest.length === 0 && parseSeason(season) && parseType(type) ? "closet" : pathname;
 };
 
-/** Whose color fills the page: a season, one type of clothes in it, the outfits or the closet itself. */
+/** Whose color fills the page: a season with everything in it, the outfits or the closet itself. */
 export const groundOf = (pathname: string): Ground | undefined => {
   const page = pageOf(pathname);
   if (page === routes.outfits) return "outfits";
@@ -52,10 +53,10 @@ export const groundOf = (pathname: string): Ground | undefined => {
   if (!season || rest.length > 0) return undefined;
   if (!second) return season;
   const type = parseType(second);
-  return type && typeGround(season, type);
+  return type && season;
 };
 
-/** While combining, the color follows the piece to choose next, which only the page knows. See useOwnGround. */
+/** Combining has the color of the season until the outfit is whole, which only the page knows. See useOwnGround. */
 export const hasOwnGround = (pathname: string) => pathname.endsWith("/combine");
 
 /** How far a page is from the start. Decides the direction of the transition. Adding, editing and combining lie behind the clothes. */

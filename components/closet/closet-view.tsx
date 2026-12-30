@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useMemo } from "react";
 import { BackLink } from "@/components/navigation/back-link";
 import { NavLink } from "@/components/navigation/nav-link";
@@ -11,6 +12,7 @@ import { labelOf } from "@/lib/sizes";
 import { cn } from "@/lib/utils";
 import { SUBTYPE_NAMES } from "@/lib/photo/defaults";
 import { ClothesGrid, type Note } from "./clothes-grid";
+import { OutfitIdeas } from "./outfit-ideas";
 import { ClosetError } from "./screens";
 
 export function ClosetView({ season, type }: { season: Season; type: ItemType }) {
@@ -43,23 +45,37 @@ export function ClosetView({ season, type }: { season: Season; type: ItemType })
           </div>
         )}
         {matching.length > 0 && (
-          <ClothesGrid
+          <Pieces
             items={matching}
             season={season}
-            type={type}
+            all={data ?? []}
             label={name}
             notes={notes}
-            className="flex-1"
-            actions={({ id }) => (
-              <>
-                <ButtonLink href={routes.combine(season, [id])} icon="forward">Combine this</ButtonLink>
-                <ButtonLink href={routes.item(id, season)} variant="secondary" icon="edit">Edit</ButtonLink>
-              </>
-            )}
           />
         )}
       </div>
     </div>
+  );
+}
+
+/** The grid. The open piece is part of the address, so the way back from an outfit leads to it. */
+function Pieces({ season, all, ...grid }: { items: Item[]; season: Season; all: Item[]; label: string; notes: ReadonlyMap<string, Note> }) {
+  const open = useSearchParams().get("piece") ?? undefined;
+  return (
+    <ClothesGrid
+      {...grid}
+      season={season}
+      className="flex-1"
+      startOpen={open}
+      onOpen={(id) => window.history.replaceState(null, "", id ? `?piece=${encodeURIComponent(id)}` : window.location.pathname)}
+      actions={({ id }) => (
+        <>
+          <ButtonLink href={routes.combine(season, [id])} variant="secondary" icon="swap">Combine yourself</ButtonLink>
+          <ButtonLink href={routes.item(id, season)} variant="quiet" icon="edit">Edit</ButtonLink>
+        </>
+      )}
+      beside={(item) => <OutfitIdeas item={item} season={season} all={all} />}
+    />
   );
 }
 

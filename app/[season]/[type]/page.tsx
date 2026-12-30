@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { ClosetView } from "@/components/closet/closet-view";
 import { SEASONS } from "@/lib/data/types";
-import { colorOf, typeGround } from "@/lib/skies";
+import { colorOf } from "@/lib/skies";
 import { parseSeason, parseType, SEASON_NAMES, TYPE_NAMES, TYPE_SLUG_LIST } from "@/lib/routes";
 
 type Props = { params: Promise<{ season: string; type: string }> };
@@ -16,8 +16,8 @@ async function read(params: Props["params"]) {
 }
 
 export async function generateViewport({ params }: Props): Promise<Viewport> {
-  const { season, type } = await read(params);
-  return { themeColor: season && type && colorOf(typeGround(season, type)) };
+  const { season } = await read(params);
+  return { themeColor: season && colorOf(season) };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

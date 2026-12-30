@@ -2,10 +2,10 @@
 
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { PiecePicture } from "@/components/outfit/piece-picture";
-import type { Item, ItemType, Season } from "@/lib/data/types";
+import type { Item, Season } from "@/lib/data/types";
 import { indexAt, nearest, squareSize } from "@/lib/pieces/grid";
 import { stands } from "@/lib/pieces/picture";
-import { colorOf, groundBehind, hasLightText, waveGradient, type TypeGround } from "@/lib/skies";
+import { accentBehind, needsLightText, waveGradient } from "@/lib/skies";
 import { cn } from "@/lib/utils";
 import { PieceDetail } from "./piece-detail";
 
@@ -27,16 +27,20 @@ const SLIP = 6;
  * The squares are only for eyes and pointers: screen readers and keyboards get
  * one button per piece, and the field glides to the piece in focus.
  */
-export function ClothesGrid({ items, season, type, label, notes, className, actions }: {
+export function ClothesGrid({ items, season, label, notes, className, startOpen, onOpen, actions, beside }: {
   /** Pieces of one type, the most important one first. It starts in the middle. */
   items: Item[];
   season: Season;
-  type: ItemType;
   label: string;
   notes: ReadonlyMap<string, Note>;
   className?: string;
+  /** The piece that is open from the start. */
+  startOpen?: string;
+  onOpen?: (id: string | null) => void;
   /** Buttons for an open piece. `leave` closes it first and then goes on. */
   actions: (item: Item, leave: (then: () => void) => void) => React.ReactNode;
+  /** What to show next to an open piece. */
+  beside?: (item: Item) => React.ReactNode;
 }) {
   const field = useRef<HTMLDivElement>(null);
   const layer = useRef<HTMLDivElement>(null);
@@ -45,7 +49,10 @@ export function ClothesGrid({ items, season, type, label, notes, className, acti
   /** The square in the top left corner. */
   const [corner, setCorner] = useState<Square>({ column: 0, row: 0 });
   const [hot, setHot] = useState<Square | null>(null);
-  const [open, setOpen] = useState<Square | null>(null);
+  const [open, setOpen] = useState<Square | null>(() => {
+    const index = items.findIndex(({ id }) => id === startOpen);
+    return index < 0 ? null : nearest(index, items.length, { x: 0.5, y: 0.5 });
+  });
   const [current, setCurrent] = useState(0);
   const [explored, setExplored] = useState(false);
   const count = items.length;
@@ -125,6 +132,12 @@ export function ClothesGrid({ items, season, type, label, notes, className, acti
     };
   }, [go]);
 
+  function show(square: Square | null) {
+    if (!square) return;
+    setOpen(square);
+    onOpen?.(items[indexAt(square.column, square.row, count)]!.id);
+  }
+
   const squareOf = (target: EventTarget) => {
     const [column, row] = (target as Element).closest<HTMLElement>("[data-cell]")?.dataset.cell?.split(":").map(Number) ?? [];
     return column === undefined || row === undefined ? null : { column, row };
@@ -194,7 +207,8 @@ export function ClothesGrid({ items, season, type, label, notes, className, acti
     steer(nearest(index, count, place.current));
   }
 
-  const grounds = useMemo(() => items.map((item, i) => groundBehind(season, type, item.color, i)), [items, season, type]);
+  const accents = useMemo(() => items.map((item, i) => accentBehind(season, item.color, i)), [items, season]);
+  const waves = useMemo(() => accents.map((accent) => waveGradient(season, accent)), [accents, season]);
   const squares = view.width === 0 ? [] : Array.from({ length: Math.ceil(view.height / side) + 3 }, (_, r) => Array.from({ length: Math.ceil(view.width / side) + 3 }, (_, c) => ({ column: corner.column + c - 1, row: corner.row + r - 1 }))).flat();
   const openKey = open && keyOf(open);
   const openIndex = open && indexAt(open.column, open.row, count);
@@ -217,7 +231,7 @@ export function ClothesGrid({ items, season, type, label, notes, className, acti
               tabIndex={i === current ? 0 : -1}
               onFocus={() => focus(i)}
               onBlur={() => setHot(null)}
-              onClick={() => setOpen(hot ?? nearest(i, count, place.current))}
+              onClick={() => show(hot ?? nearest(i, count, place.current))}
             >
               {item.name}{notes.get(item.id)?.line && `. ${notes.get(item.id)!.line}`}
             </button>
@@ -234,14 +248,14 @@ export function ClothesGrid({ items, season, type, label, notes, className, acti
         onPointerMove={pointerMove}
         onPointerUp={pointerEnd}
         onPointerCancel={(event) => { setHot(null); pointerEnd(event); }}
-        onClick={(event) => { if (!dragged.current) setOpen(squareOf(event.target)); }}
+        onClick={(event) => { if (!dragged.current) show(squareOf(event.target)); }}
       >
         <div ref={layer} className="absolute left-0 top-0 will-change-transform">
           {squares.map(({ column, row }) => {
             const key = keyOf({ column, row });
             const index = indexAt(column, row, count);
             const item = items[index]!;
-            return <Cell key={key} name={key} item={item} note={notes.get(item.id)} ground={grounds[index]!} left={column * side} top={row * side} side={side} hot={(hot !== null && keyOf(hot) === key) || key === openKey} lifted={key === openKey} />;
+            return <Cell key={key} name={key} item={item} note={notes.get(item.id)} accent={accents[index]!} wave={waves[index]!} left={column * side} top={row * side} side={side} hot={hot !== null && keyOf(hot) === key && key !== openKey} lifted={key === openKey} />;
           })}
         </div>
         <p className={cn("pointer-events-none absolute bottom-6 left-1/2 w-max -translate-x-1/2 rounded-full bg-foreground px-4 py-2 text-caption text-background transition-opacity duration-(--motion-slow)", explored && "opacity-0")}>Drag to look around</p>
@@ -252,25 +266,27 @@ export function ClothesGrid({ items, season, type, label, notes, className, acti
           key={openKey}
           item={opened}
           place={`${openIndex + 1} / ${count}`}
-          ground={grounds[openIndex]!}
+          ground={season}
+          accent={accents[openIndex]!}
           note={notes.get(opened.id)}
           source={source}
           actions={actions}
-          onClosed={() => { setOpen(null); setHot(null); }}
+          beside={beside?.(opened)}
+          onClosed={() => { setOpen(null); setHot(null); onOpen?.(null); }}
         />
       )}
     </section>
   );
 }
 
-const Cell = memo(function Cell({ name, item, note, ground, left, top, side, hot, lifted }: { name: string; item: Item; note?: Note; ground: TypeGround; left: number; top: number; side: number; hot: boolean; lifted: boolean }) {
-  const text = hasLightText(ground) ? "var(--paper)" : "var(--ink)";
+const Cell = memo(function Cell({ name, item, note, accent, wave, left, top, side, hot, lifted }: { name: string; item: Item; note?: Note; accent: string; wave: string; left: number; top: number; side: number; hot: boolean; lifted: boolean }) {
+  const text = needsLightText(accent) ? "var(--paper)" : "var(--ink)";
   return (
     <div
       data-cell={name}
       data-hot={hot || undefined}
       className="kombi-cell absolute cursor-pointer overflow-clip"
-      style={{ left, top, width: side, height: side, "--cell-wave": waveGradient(ground), "--cell-text": text, "--cell-quiet": `color-mix(in oklab, ${text} 86%, ${colorOf(ground)})`, backgroundColor: lifted ? colorOf(ground) : undefined } as React.CSSProperties}
+      style={{ left, top, width: side, height: side, "--cell-wave": wave, "--cell-text": text, "--cell-quiet": `color-mix(in oklab, ${text} 86%, ${accent})` } as React.CSSProperties}
     >
       <span className="kombi-cell-wave" />
       <span className="kombi-cell-picture absolute inset-0">

@@ -37,9 +37,11 @@ export function PageTransition({ header, children }: { header: React.ReactNode; 
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const main = useRef<HTMLElement>(null);
   const shown = useRef(pathname);
+  /** The color the page has now. It changes when the wave gets there. */
+  const [reached, setReached] = useState(groundOf(pathname));
 
   if (page.pathname !== pathname) {
-    setPage({ pathname, step: Math.sign(depthOf(pathname) - depthOf(page.pathname)), first: false, stays: frameOf(pathname) === frameOf(page.pathname), wait: reduced ? 0 : groundOf(pathname) ? WAVE.middle - DURATION.fast : groundOf(page.pathname) ? 0.2 : 0 });
+    setPage({ pathname, step: Math.sign(depthOf(pathname) - depthOf(page.pathname)), first: false, stays: frameOf(pathname) === frameOf(page.pathname), wait: reduced || groundOf(pathname) === reached ? 0 : groundOf(pathname) ? WAVE.middle - DURATION.fast : groundOf(page.pathname) ? 0.2 : 0 });
     setTarget(null);
   }
 
@@ -77,8 +79,6 @@ export function PageTransition({ header, children }: { header: React.ReactNode; 
   const next = target === null && own?.pathname === pathname && hasOwnGround(pathname) ? own.ground : groundOf(target ?? pathname);
   const [wave, setWave] = useState(next);
   if (!unknown && wave !== next) setWave(next);
-  /** The header changes its text color when the wave gets there. */
-  const [reached, setReached] = useState(wave);
   useEffect(() => {
     const later = setTimeout(() => setReached(wave), reduced ? 0 : (wave ? WAVE.top : WAVE.sinkingTop) * 1000);
     return () => clearTimeout(later);

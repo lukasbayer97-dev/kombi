@@ -61,7 +61,7 @@ export function colorName(hex: string) {
   if (h >= 40 && h < 115 && c < 0.12) {
     if (l > 0.93) return "Cream";
     if (l > 0.72) return "Beige";
-    if (h >= 100) return "Olive";
+    if (h >= 100 || (h >= 82 && l < 0.5)) return "Olive";
     return l > 0.6 ? "Camel" : "Brown";
   }
   if (h >= 95 && h < 135 && c < 0.12) return "Olive";
@@ -71,5 +71,5 @@ export function colorName(hex: string) {
   if (h < 115) return "Yellow";
   if (h < 170) return "Green";
   if (h < 215) return "Teal";
-  return l > 0.75 ? "Lilac" : "Purple";
+  return l > 0.65 ? "Lilac" : "Purple";
 }

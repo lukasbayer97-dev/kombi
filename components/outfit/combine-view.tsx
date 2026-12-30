@@ -14,7 +14,6 @@ import { isComplete, shuffle, suggest } from "@/lib/engine";
 import { DURATION, EASE, EASE_AWAY } from "@/lib/motion";
 import { readOutfit, readShown, sameOutfit, WEAR_ORDER, withPiece } from "@/lib/outfit-state";
 import { PIECE_NAMES, routes, SEASON_NAMES, TYPE_NAMES } from "@/lib/routes";
-import { typeGround } from "@/lib/skies";
 import { labelOf } from "@/lib/sizes";
 import { cn } from "@/lib/utils";
 import { PiecePicture } from "./piece-picture";
@@ -64,12 +63,13 @@ function Combine({ season, all, outfit }: { season: Season; all: Item[]; outfit:
   const worn = shown === "outfit" ? undefined : outfit.find(({ type }) => type === shown);
   const whole = shown === "outfit";
   const complete = isComplete(all, outfit, season);
-  // Each step has the color of what comes next. The whole outfit stands on white.
-  useOwnGround(shown === "outfit" ? undefined : typeGround(season, shown));
+  // Choosing happens on the color of the season. The whole outfit stands on white.
+  useOwnGround(whole ? undefined : season);
+  const [first] = outfit;
 
   return (
     <div data-white={whole || undefined} className={cn("flex flex-1 flex-col", whole && "pb-6")}>
-      <div className="px-gutter"><BackLink {...(from ? { href: routes.outfit(from), label: "Outfits" } : { href: routes.season(season), label: SEASON_NAMES[season] })} /></div>
+      <div className="px-gutter"><BackLink {...(from ? { href: routes.outfit(from), label: "Outfits" } : first ? { href: routes.closet(season, first.type, first.id), label: first.name } : { href: routes.season(season), label: SEASON_NAMES[season] })} /></div>
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-gutter">
         <h1 tabIndex={-1} className="text-title font-medium">{SEASON_NAMES[season]} outfit</h1>
         <div className="flex gap-2 sm:gap-3">
@@ -167,7 +167,6 @@ function Choices({ season, all, outfit, type, swapping, onChoose }: { season: Se
       <ClothesGrid
         items={items}
         season={season}
-        type={type}
         className="kombi-rise min-h-[22rem] flex-1"
         label={`${matches ? "Suggested" : "Closest"} ${names}`}
         notes={notes}

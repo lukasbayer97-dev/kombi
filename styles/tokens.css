@@ -15,31 +15,10 @@
   /* What these pages are filled with, the end of each wave in lib/skies.ts */
   --ground-spring: #ff9fbe;
   --ground-summer: #f6de62;
-  --ground-autumn: #b32c16;
-  --ground-winter: #0c1f5c;
+  --ground-autumn: #f0a35c;
+  --ground-winter: #8fc3ec;
   --ground-outfits: #c9b8f6;
   --ground-closet: #a5dab8;
-  /* One type of clothes in a season, TYPE_GROUNDS in lib/skies.ts */
-  --ground-spring-top: #8dbcf8;
-  --ground-spring-bottom: #ffeecb;
-  --ground-spring-outerwear: #b0abf2;
-  --ground-spring-shoes: #f783ad;
-  --ground-spring-accessory: #ffc4c6;
-  --ground-summer-top: #86c0ec;
-  --ground-summer-bottom: #e6b437;
-  --ground-summer-outerwear: #e3f0ee;
-  --ground-summer-shoes: #4a9be4;
-  --ground-summer-accessory: #faea96;
-  --ground-autumn-top: #f0a35c;
-  --ground-autumn-bottom: #f27a37;
-  --ground-autumn-outerwear: #a9bbdd;
-  --ground-autumn-shoes: #f0c08c;
-  --ground-autumn-accessory: #b0aee8;
-  --ground-winter-top: #bfdcf0;
-  --ground-winter-bottom: #5ea9e6;
-  --ground-winter-outerwear: #e6e8f3;
-  --ground-winter-shoes: #24599f;
-  --ground-winter-accessory: #8fc3ec;
   --hairline: color-mix(in oklab, var(--gray) 24%, var(--paper));
 
   /* shadcn variables */
@@ -99,30 +78,7 @@
 }
 [data-ground="spring"] { --background: var(--ground-spring); }
 [data-ground="summer"] { --background: var(--ground-summer); }
-[data-ground="autumn"] { --background: var(--ground-autumn); --foreground: var(--paper); }
-[data-ground="winter"] { --background: var(--ground-winter); --foreground: var(--paper); }
+[data-ground="autumn"] { --background: var(--ground-autumn); }
+[data-ground="winter"] { --background: var(--ground-winter); }
 [data-ground="outfits"] { --background: var(--ground-outfits); }
 [data-ground="closet"] { --background: var(--ground-closet); }
-[data-ground="spring-top"] { --background: var(--ground-spring-top); }
-[data-ground="spring-bottom"] { --background: var(--ground-spring-bottom); }
-[data-ground="spring-outerwear"] { --background: var(--ground-spring-outerwear); }
-[data-ground="spring-shoes"] { --background: var(--ground-spring-shoes); }
-[data-ground="spring-accessory"] { --background: var(--ground-spring-accessory); }
-[data-ground="summer-top"] { --background: var(--ground-summer-top); }
-[data-ground="summer-bottom"] { --background: var(--ground-summer-bottom); }
-[data-ground="summer-outerwear"] { --background: var(--ground-summer-outerwear); }
-[data-ground="summer-shoes"] { --background: var(--ground-summer-shoes); }
-[data-ground="summer-accessory"] { --background: var(--ground-summer-accessory); }
-[data-ground="autumn-top"] { --background: var(--ground-autumn-top); }
-[data-ground="autumn-bottom"] { --background: var(--ground-autumn-bottom); }
-[data-ground="autumn-outerwear"] { --background: var(--ground-autumn-outerwear); }
-[data-ground="autumn-shoes"] { --background: var(--ground-autumn-shoes); }
-[data-ground="autumn-accessory"] { --background: var(--ground-autumn-accessory); }
-[data-ground="winter-top"] { --background: var(--ground-winter-top); }
-[data-ground="winter-bottom"] { --background: var(--ground-winter-bottom); }
-[data-ground="winter-outerwear"] { --background: var(--ground-winter-outerwear); }
-[data-ground="winter-shoes"] { --background: var(--ground-winter-shoes); --foreground: var(--paper); }
-[data-ground="winter-accessory"] { --background: var(--ground-winter-accessory); }
-
-/* Where the text is light, buttons are light as well. */
-[data-ground]:is([data-ground="autumn"], [data-ground="winter"], [data-ground="winter-shoes"]) { --primary: var(--paper); --primary-foreground: var(--ink); }

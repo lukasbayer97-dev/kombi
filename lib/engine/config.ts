@@ -53,6 +53,35 @@ export const ENGINE = {
     cap: 45,
   },
 
+  /** Whole outfits around one piece. */
+  outfits: {
+    /** How many to show, and how many when nothing goes well together. */
+    count: 6,
+    closest: 2,
+    /** How much the palette counts next to the fit of the single pieces, 0 to 1. */
+    paletteShare: 0.35,
+    /** Pieces of each type to try, and outfits to keep before layers are added. */
+    candidates: 10,
+    keep: 24,
+    /** Something to wear over it, and something extra. "maybe" adds it when the outfit stays about as good. */
+    layers: {
+      spring: { outerwear: "maybe", accessory: "maybe" },
+      summer: { outerwear: "never", accessory: "maybe" },
+      autumn: { outerwear: "maybe", accessory: "maybe" },
+      winter: { outerwear: "always", accessory: "maybe" },
+    } as Record<Season, Record<"outerwear" | "accessory", "never" | "maybe" | "always">>,
+    layerSlack: 3,
+    /** Points an outfit loses for every piece that was already in one above it. */
+    sameAgain: 6,
+  },
+
+  /** Colors of a whole outfit, 0 to 1. */
+  palette: {
+    values: { accent: 1, tonal: 1, neutral: 0.95, complementary: 0.9, analogous: 0.85, flat: 0.75, mixed: 0.45 },
+    /** Applied when more than one color is saturated. */
+    loudFactor: 0.5,
+  },
+
   /** Shuffle picks among pieces at most this far below the best one. */
   shuffleSpread: 15,
 } as const;

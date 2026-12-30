@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { SEASONS, type Season } from "./data/types";
-import { COLORS_PER_SKY, groundBehind, hasLightText, hexToLab, matchSheets, SKIES, WAVES, type Ground } from "./skies";
+import { accentBehind, ACCENTS, COLORS_PER_SKY, hexToLab, matchSheets, needsLightText, SKIES, WAVES, type Ground } from "./skies";
 
 const sheet = (season: Season, leaving = false) => ({ season, leaving });
 
@@ -28,20 +28,20 @@ describe("skies", () => {
       const ground = token(`ground-${name}`);
       expect(WAVES[name]).toHaveLength(COLORS_PER_SKY);
       expect(WAVES[name].at(-1)).toBe(ground);
-      const text = token(tokens.includes(`--ground-${name}); --foreground: var(--paper)`) ? "paper" : "ink");
-      expect(text === token("paper"), name).toBe(hasLightText(name));
+    }
+    const all = [...(Object.keys(WAVES) as Ground[]).map((name) => token(`ground-${name}`)), ...SEASONS.flatMap((season) => ACCENTS[season])];
+    for (const ground of all) {
+      const text = token(needsLightText(ground) ? "paper" : "ink");
       const [low, high] = [light(ground), light(text, ground, 0.86)].sort((a, b) => a - b) as [number, number];
-      expect((high + 0.05) / (low + 0.05), name).toBeGreaterThan(4.5);
+      expect((high + 0.05) / (low + 0.05), ground).toBeGreaterThan(4.5);
     }
   });
 
   it("gives a piece another color of its season when pointed at", () => {
-    const all = Array.from({ length: 8 }, (_, i) => groundBehind("autumn", "bottom", "#1c1c1e", i));
-    expect(new Set(all).size).toBe(4);
-    expect(all).not.toContain("autumn-bottom");
-    expect(all.every((ground) => ground.startsWith("autumn-"))).toBe(true);
+    const behind = (season: Season, color: string) => new Set(Array.from({ length: 8 }, (_, i) => accentBehind(season, color, i)));
+    expect(behind("autumn", "#1c1c1e")).toEqual(new Set(ACCENTS.autumn));
     // A navy coat never disappears in the night.
-    expect(Array.from({ length: 8 }, (_, i) => groundBehind("winter", "outerwear", "#22304f", i))).not.toContain("winter-shoes");
+    expect(behind("winter", "#22304f")).not.toContain("#24599f");
   });
 
   it("carries the chosen season to the next screen", () => {
